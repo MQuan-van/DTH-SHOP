@@ -1,37 +1,115 @@
+.dsp25:has(> .dsp25-color-wash) {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
 .dsp25-color-wash {
-  position: absolute;
+  /* This fixed background alone clips. A sticky/pinned ancestor stays open. */
+  position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   overflow: clip;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 46% 45% at 74% 26%, #d4e4f8 0%, #e7eff7 54%, transparent 100%),
-    radial-gradient(ellipse 62% 43% at 29% 76%, #dcefeb 0%, transparent 100%),
-    #f3f6f7;
+  background: #020617;
+  --wash-theme: clamp(0, var(--gallery-theme, 1), 1);
 }
 
+.dsp25-color-wash::before,
 .dsp25-color-wash::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #f3f6f799 0%, #f3f6f744 28%, transparent 62%);
+  pointer-events: none;
+}
+.dsp25-color-wash::before {
+  background: #f5f8fc;
+  opacity: var(--wash-theme);
+}
+.dsp25-color-wash::after {
+  background: linear-gradient(90deg, #02061766 0%, #02061716 42%, transparent 75%);
+  opacity: calc(1 - var(--wash-theme));
+}
+
+.dsp25-color-wash-response {
+  position: absolute;
+  inset: -12%;
+  transform-origin: 50% 50%;
 }
 
 .dsp25-color-wash-pool {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: clamp(420px, 58vw, 860px);
-  height: clamp(330px, 44vw, 560px);
+  width: 90%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  animation-play-state: running;
+}
+.dsp25-color-wash-pool > div { position: absolute; inset: 0; }
+.dsp25-color-wash-dark { opacity: calc(1 - var(--wash-theme)); }
+.dsp25-color-wash-light { opacity: var(--wash-theme); }
+
+.dsp25-color-wash-pool--a {
+  top: -30%;
+  left: 13%;
+  animation: dsp25-wash-drift-a 27s ease-in-out infinite alternate;
+}
+.dsp25-color-wash-pool--a > .dsp25-color-wash-dark {
+  background: radial-gradient(ellipse at 50% 50%, #1237ce 0%, #0b1f6d 34%, #06113a80 56%, transparent 75%);
+}
+.dsp25-color-wash-pool--a > .dsp25-color-wash-light {
+  background: radial-gradient(ellipse at 50% 50%, #bdd6fa75 0%, #dbe8fa58 38%, transparent 73%);
 }
 
-.dsp25-color-wash-ink {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse 48% 48% at 50% 50%, #61a5ff59 0%, #9cc5fb42 46%, transparent 100%),
-    radial-gradient(ellipse 34% 41% at 36% 56%, #64d9ce67 0%, #97e3db2d 57%, transparent 100%),
-    radial-gradient(ellipse 33% 37% at 65% 40%, #aba2f34a 0%, transparent 100%);
+.dsp25-color-wash-pool--b {
+  width: 105%;
+  height: 110%;
+  left: -42%;
+  top: 17%;
+  animation: dsp25-wash-drift-b 34s ease-in-out infinite alternate;
+}
+.dsp25-color-wash-pool--b > .dsp25-color-wash-dark {
+  background: radial-gradient(ellipse at 50% 50%, #2457ffb3 0%, #1237ce7d 30%, #06113a55 50%, transparent 74%);
+}
+.dsp25-color-wash-pool--b > .dsp25-color-wash-light {
+  background: radial-gradient(ellipse at 50% 50%, #c7dcfc75 0%, #deebfa48 40%, transparent 74%);
+}
+
+.dsp25-color-wash-pool--c {
+  width: 85%;
+  height: 110%;
+  left: 41%;
+  top: 19%;
+  animation: dsp25-wash-drift-c 39s ease-in-out infinite alternate;
+}
+.dsp25-color-wash-pool--c > .dsp25-color-wash-dark {
+  background: radial-gradient(ellipse at 50% 50%, #0b1f6dd9 0%, #06113a80 40%, transparent 74%);
+}
+.dsp25-color-wash-pool--c > .dsp25-color-wash-light {
+  background: radial-gradient(ellipse at 50% 50%, #b6d4fc59 0%, #dae8fa38 42%, transparent 75%);
+}
+
+@keyframes dsp25-wash-drift-a {
+  0% { transform: translate3d(-6%, -3%, 0) rotate(-14deg) scale(1); }
+  55% { transform: translate3d(8%, 12%, 0) rotate(6deg) scale(1.1); }
+  100% { transform: translate3d(-10%, 19%, 0) rotate(17deg) scale(1.04); }
+}
+@keyframes dsp25-wash-drift-b {
+  0% { transform: translate3d(6%, 9%, 0) rotate(17deg) scale(1.08); }
+  50% { transform: translate3d(20%, -2%, 0) rotate(-2deg) scale(1); }
+  100% { transform: translate3d(5%, -15%, 0) rotate(-15deg) scale(1.12); }
+}
+@keyframes dsp25-wash-drift-c {
+  0% { transform: translate3d(-6%, 1%, 0) rotate(-7deg) scale(1.05); }
+  60% { transform: translate3d(-15%, -14%, 0) rotate(12deg) scale(1.12); }
+  100% { transform: translate3d(3%, -5%, 0) rotate(-13deg) scale(1); }
+}
+
+.dsp25-color-wash[data-running='false'] .dsp25-color-wash-pool,
+.dsp25-color-wash[data-hidden='true'] .dsp25-color-wash-pool {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsp25-color-wash-pool { animation-play-state: paused !important; }
 }

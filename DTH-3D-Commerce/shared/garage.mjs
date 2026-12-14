@@ -24,7 +24,9 @@ export function publicGarageUser(user) {
   const garage = garageSnapshot(user);
   return { id: String(user._id ?? user.id), email: user.email, role: user.role,
     savedVehicleId: user.savedVehicleId || '', garageVehicleIds: garage.vehicleIds,
-    garageRevision: garage.revision, createdAt: user.createdAt };
+    garageRevision: garage.revision, createdAt: user.createdAt,
+    displayName: typeof user.displayName === 'string' ? user.displayName : '', phone: typeof user.phone === 'string' ? user.phone : '',
+    profileRevision: Number.isSafeInteger(user.profileRevision) && user.profileRevision >= 0 ? user.profileRevision : 0 };
 }
 export const garageEnvelope = user => ({ user: publicGarageUser(user), garage: garageSnapshot(user) });
 export function normalizeGarageCommand(body) {

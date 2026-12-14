@@ -1,15 +1,17 @@
-import AccountOne22A from '../../experience/commerce23/Account23';
 import { MODE } from '../api';
 import { signInDestination } from '../../experience/journey/journey.logic.mjs';
 import useLoginCinematic from './login/useLoginCinematic';
 import LoginAtmosphere from './login/LoginAtmosphere';
 import { vehicleLabel as nvxVehicleLabel } from '../../../../shared/nvx.mjs';
 import GarageWorkspace from './member/GarageWorkspace';
+import SavedBuilds236 from './member/SavedBuilds236';
 import GarageSummary from './member/GarageSummary';
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { accountReturnPath, orderUnits } from '../../../../shared/account.mjs';
 import { formatMoney, validateRegistration } from '../../../../shared/domain.mjs';
+import { orderStatusLabel } from '../../../../shared/order-status.mjs';
+import OrderPaymentBuildPanel from '../orders/OrderPaymentBuildPanel.jsx';
 import { authenticate, deleteAccount, loadAccountOrder, loadAccountOrders, PREVIEW, FLOW, saveAccountVehicle } from '../api';
 import { useStore } from '../useStore';
 import Icon from '../components/StoreIcon.jsx';
@@ -19,11 +21,14 @@ import AccountExperience from './AccountMotion';
 import './account-flow.css';
 import './premium-account.css';
 import ProductImage from '../catalog/components/ProductImage';
+import { orderPaymentSummary, orderTotalForDisplay, preferOrderSnapshot } from './orderPayment.mjs';
+import './accountA/account-integrated.css';
+const AccountOne22A = lazy(() => import('./accountA/AccountIntegrated'));
 
 const date = value => Number.isFinite(new Date(value).getTime())
   ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value)) : '—';
 const vehicleName = vehicle => vehicle ? `${nvxVehicleLabel(vehicle)}` : 'No vehicle saved';
-const views = { overview: 'Overview', vehicle: 'My Garage', orders: 'Orders', security: 'Profile' };
+const views = { overview: 'Overview', vehicle: 'My Garage', orders: 'Orders', security: 'Profile', messages: 'Messages' };
 
 function useLive() {
   const live = useRef(false);
@@ -102,35 +107,45 @@ function AuthForm() {
   </div>;
 }
 
-function VehicleForm() { return <GarageWorkspace />; }
+function VehicleForm() { return <><GarageWorkspace /><SavedBuilds236 /></>; }
 
-function OrderContent({ order }) {
+function OrderContent({ order, onOrderChanged, onRefresh, disabled }) {
   const store = useStore();
+  const payment = orderPaymentSummary(order);
   return <section className={s.panel}>
-    <header className={s.orderHeading}><div><h2>{order.id}</h2><p>{date(order.createdAt)}</p></div><span className={s.pill}>DEMO CONFIRMED</span></header>
+    <header className={s.orderHeading}><div><h2>{order.id}</h2><p>{date(order.createdAt)}</p></div><span className={s.pill} data-order-status={order.status}>{orderStatusLabel(order.status)}</span></header>
     <ul className={s.receipt}>{order.lines.map(line => {
-      const vehicle = store.data.vehicles.find(v => v.id === line.vehicleId);
       const product = store.data.products.find(p => p.id === line.productId);
-      return <li key={`${line.productId}:${line.vehicleId}`}>{product && <Link className={s.receiptThumb} to={`/products/${product.slug}`} aria-label={`View ${line.name}`}><ProductImage product={product} /></Link>}<div className={s.receiptInfo}><strong>{line.name}</strong><p>{line.vehicleLabel || (vehicle ? vehicleName(vehicle) : line.vehicleId)}</p><small>{line.quantity} × {formatMoney(line.unitPrice)}</small></div><b>{formatMoney(line.lineTotal)}</b></li>;
+      return <li key={`${line.productId}:${line.vehicleId}`}>{product && <Link className={s.receiptThumb} to={`/products/${product.slug}`} aria-label={`View ${line.name}`}><ProductImage product={product} /></Link>}<div className={s.receiptInfo}><strong>{line.name}</strong><p>{line.vehicleLabel || line.vehicleId}</p><small>{line.quantity} × {formatMoney(line.unitPrice)}</small></div><b>{formatMoney(line.lineTotal)}</b></li>;
     })}</ul>
-    <div className={s.receiptTotal}><span>Demo total</span><strong>{formatMoney(order.total)}</strong></div>
-    <p className={s.fine}>No payment was charged. No products will be shipped.</p>
-    <Link className={s.secondary} to="/shop">Explore parts</Link>
+    <div className={s.receiptTotal}><span>{order.commerce?.schemaVersion === 2 ? 'Accepted quote total' : 'Demo total'}</span><strong>{formatMoney(orderTotalForDisplay(order))}</strong></div>
+    {order.commerce?.schemaVersion === 2 && <p className={s.fine}>Item lines retain the originally ordered parts snapshot. The accepted quote below identifies pending labor and any accepted labor, fees or discounts.</p>}
+    {!order.commerce && <dl className={s.paymentSummary} aria-label="Order and payment details"><div><dt>Order status</dt><dd>{orderStatusLabel(order.status)}</dd></div><div><dt>Payment status</dt><dd>{payment.status}</dd></div><div><dt>Payment method</dt><dd>{payment.method}</dd></div></dl>}
+    <OrderPaymentBuildPanel key={order.id} order={order} onOrderChanged={onOrderChanged} onRefresh={onRefresh} disabled={disabled} />
+    {order.checkout && <div className={s.orderDelivery}><h3>{order.commerce?.schemaVersion === 2 ? 'Customer contact' : 'Demo delivery details'}</h3><p>{order.checkout.recipientName}{order.commerce?.schemaVersion !== 2 && <><br />{order.checkout.addressLine}<br />{order.checkout.city}</>}</p><p>{order.checkout.phone} · {order.checkout.email}</p>{order.checkout.note && <p>{order.checkout.note}</p>}</div>}
+    <p className={s.fine}>{order.commerce ? 'Test payment only. No real funds were charged. Build access and physical delivery are separate.' : 'No payment was charged. No products will be shipped.'}</p>
+    <Link className={s.secondary} data-account-order-action to="/shop">Explore parts</Link>
   </section>;
 }
 
 function OrderDetail({ id, onBack }) {
-  const store = useStore(), [result, setResult] = useState(null), [error, setError] = useState(''), [retry, setRetry] = useState(0);
+  const store = useStore(), [result, setResult] = useState(null), [error, setError] = useState(''), [retry, setRetry] = useState(0), [busy, setBusy] = useState(true);
   useEffect(() => {
-    let live = true; setResult(null); setError('');
-    loadAccountOrder(id).then(order => { if (live) setResult({ id, order }); }).catch(e => {
+    let live = true; setResult(previous => previous?.id === id ? previous : null); setError(''); setBusy(true);
+    loadAccountOrder(id).then(order => {
+      if (!live) return;
+      if (order?.id !== id) throw new Error('This order response could not be confirmed. Try refreshing it.');
+      setResult(previous => ({ id, order: preferOrderSnapshot(previous?.id === id ? previous.order : null, order) }));
+    }).catch(e => {
       if (!live) return;
       if (e.status === 401) { store.setUser(null); store.setNotice('Please sign in again.'); }
       else setError(e.message);
-    });
+    }).finally(() => { if (live) setBusy(false); });
     return () => { live = false; };
   }, [id, retry, store.user.id]);
-  return <><button type="button" className={s.back} onClick={onBack}>All orders</button>{error ? <div className={s.panel}><Notice error>{error}</Notice><button className={s.secondary} onClick={() => setRetry(v => v + 1)}>Try again</button></div> : result?.id === id ? <OrderContent order={result.order} /> : <Busy label="Loading order…" />}</>;
+  return <><div className={s.orderActions}><button type="button" className={s.back} onClick={onBack}>All orders</button><button type="button" className={s.secondary} disabled={busy} onClick={() => setRetry(v => v + 1)}>{busy && result?.id === id ? 'Refreshing…' : 'Refresh order'}</button></div>
+    {error && <div className={s.panel}><Notice error>{error}</Notice><button className={s.secondary} disabled={busy} onClick={() => setRetry(v => v + 1)}>Try again</button></div>}
+    {result?.id === id ? <>{busy && <p role="status">Refreshing order…</p>}<OrderContent order={result.order} disabled={busy || !!error} onRefresh={() => setRetry(v => v + 1)} onOrderChanged={updated => { if (updated.id === id) setResult(previous => ({ id, order: preferOrderSnapshot(previous?.order, updated) })); }} /></> : !error && <Busy label="Loading order…" />}</>;
 }
 
 function DeleteDialog({ onClose }) {
@@ -149,7 +164,7 @@ function DeleteDialog({ onClose }) {
     finally { lock.current = false; if (live.current) setBusy(false); }
   }
   return <dialog className={s.dialog} ref={ref} aria-labelledby={title} onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
-    <h2 id={title}>Delete account?</h2><p>Your saved vehicles and simulated orders will be permanently removed.</p>
+    <h2 id={title}>Delete account?</h2><p>Your saved vehicles, saved builds and simulated orders will be permanently removed.</p>
     <form onSubmit={remove} aria-busy={busy}>
       <PasswordField label="Current password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" disabled={busy} />
       <label className={s.checkbox}><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} disabled={busy} />I understand this cannot be undone.</label>
@@ -175,7 +190,7 @@ function MemberArea() {
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [view, orderId]);
   useEffect(() => {
     if (!['overview', 'orders'].includes(view) || orderId) return;
-    let active = true; setHistory(null); setError('');
+    let active = true; setHistory(previous => previous?.key === queryKey ? previous : null); setError('');
     loadAccountOrders({ page: view === 'orders' ? page : 1, search: view === 'orders' ? search : '' }).then(result => {
       if (active) setHistory({ key: queryKey, ...result });
     }).catch(e => {
@@ -201,10 +216,10 @@ function MemberArea() {
       loggingOut, signOut, exitError, go, openOrder, heading,
       retry: () => setRetry(n => n + 1), onDelete: () => setRemove(true) };
     return <>
-      <AccountOne22A member={member22A} orderDetail={orderId
+      <Suspense fallback={<div className="aa-route-loading" role="status">Opening your account…</div>}><AccountOne22A member={member22A} orderDetail={orderId
         ? <OrderDetail key={orderId} id={orderId} onBack={() => {
             const next = new URLSearchParams(params); next.delete('order'); setParams(next);
-          }} /> : null} />
+          }} /> : null} /></Suspense>
       {remove && <DeleteDialog onClose={() => setRemove(false)} />}
     </>;
   }
@@ -222,7 +237,7 @@ function MemberArea() {
     </aside>
     <div className={s.memberContent} key={`${view}:${orderId}`}>
       <header className={s.pageHeading}><h1 ref={heading} tabIndex={-1}>{orderId ? 'Order detail' : views[view]}</h1>{view !== 'vehicle' && <Link to="/shop" className={s.back}>Shop parts</Link>}</header>
-      {view === 'vehicle' ? <VehicleForm /> : view === 'security' ? <section className={s.panel}><h2>Account details</h2><dl className={s.details}><div><dt>Email</dt><dd>{store.user.email}</dd></div><div><dt>Member since</dt><dd>{date(store.user.createdAt)}</dd></div><div><dt>Saved vehicle</dt><dd>{vehicleName(saved)}</dd></div></dl><div className={s.dangerArea}><h3>Delete demo account</h3><p>Removes this account, its saved vehicles and simulated orders.</p><button className={s.dangerOutline} onClick={() => setRemove(true)}>Delete account</button></div></section> : orderId ? <OrderDetail key={orderId} id={orderId} onBack={() => { const next = new URLSearchParams(params); next.delete('order'); setParams(next); }} /> : <>
+      {view === 'vehicle' ? <VehicleForm /> : view === 'security' ? <section className={s.panel}><h2>Account details</h2><dl className={s.details}><div><dt>Email</dt><dd>{store.user.email}</dd></div><div><dt>Member since</dt><dd>{date(store.user.createdAt)}</dd></div><div><dt>Saved vehicle</dt><dd>{vehicleName(saved)}</dd></div></dl><div className={s.dangerArea}><h3>Delete demo account</h3><p>Removes this account, its saved vehicles, saved builds and simulated orders.</p><button className={s.dangerOutline} onClick={() => setRemove(true)}>Delete account</button></div></section> : orderId ? <OrderDetail key={orderId} id={orderId} onBack={() => { const next = new URLSearchParams(params); next.delete('order'); setParams(next); }} /> : <>
         {view === 'overview' && <div className={s.overviewCards}>
           <GarageSummary />
           <button className={`${s.panel} ${s.orderStat}`} onClick={() => go('orders')}><span className={s.cardTop}><Icon name="bag" /><span>ORDER HISTORY</span></span><strong>{records ? records.total : '—'}</strong><span>Simulated orders </span></button>
@@ -231,7 +246,7 @@ function MemberArea() {
           <div className={s.panelHeading}><h2>{view === 'overview' ? 'Recent orders' : 'Order history'}</h2>{view === 'overview' && <button className={s.textButton} onClick={() => go('orders')}>View all</button>}</div>
           {view === 'orders' && <form className={s.search} onSubmit={e => { e.preventDefault(); go('orders', { ...(draft.trim() ? { q: draft.trim() } : {}) }); }}><label className={s.srOnly} htmlFor="account-order-search">Search orders</label><input id="account-order-search" type="search" maxLength={64} placeholder="Order number or product" value={draft} onChange={e => setDraft(e.target.value)} /><button className={s.secondary} type="submit">Search</button></form>}
           {error ? <><Notice error>{error}</Notice><button className={s.secondary} onClick={() => setRetry(n => n + 1)}>Try again</button></> : !records ? <Busy label="Loading orders…" /> : !records.data.length ? <div className={s.empty}><Icon name="bag" /><h3>{search || page > 1 ? 'No matching orders.' : 'No orders yet.'}</h3>{search || page > 1 ? <button className={s.secondary} onClick={() => go('orders')}>Reset search</button> : <Link className={s.secondary} to="/shop">Explore parts</Link>}</div> : <>
-            <ul className={s.orderList}>{(view === 'overview' ? records.data.slice(0, 3) : records.data).map((order, i) => <li key={order.id} style={{ '--account-row': Math.min(i, 5) }}><button onClick={() => openOrder(order.id)} className={s.orderRow}><span className={s.orderGlyph} aria-hidden="true"><Icon name="bag" /></span><span className={s.orderName}><strong>{order.id}</strong><small>{date(order.createdAt)} · {orderUnits(order)} items</small></span><span className={s.orderAmount}><b>{formatMoney(order.total)}</b><small>Demo confirmed</small></span></button></li>)}</ul>
+            <ul className={s.orderList}>{(view === 'overview' ? records.data.slice(0, 3) : records.data).map((order, i) => <li key={order.id} style={{ '--account-row': Math.min(i, 5) }}><button onClick={() => openOrder(order.id)} className={s.orderRow}><span className={s.orderGlyph} aria-hidden="true"><Icon name="bag" /></span><span className={s.orderName}><strong>{order.id}</strong><small>{date(order.createdAt)} · {orderUnits(order)} items</small></span><span className={s.orderAmount}><b>{formatMoney(orderTotalForDisplay(order))}</b><small>{orderStatusLabel(order.status)}</small></span></button></li>)}</ul>
             {view === 'orders' && records.total > records.pageSize && <nav className={s.pagination} aria-label="Order pages"><button className={s.secondary} disabled={page <= 1} onClick={() => go('orders', { ...(search ? { q: search } : {}), page: String(page - 1) })}>Previous</button><span>Page {page} of {Math.ceil(records.total / records.pageSize)}</span><button className={s.secondary} disabled={page * records.pageSize >= records.total} onClick={() => go('orders', { ...(search ? { q: search } : {}), page: String(page + 1) })}>Next</button></nav>}
           </>}
         </section>
@@ -243,8 +258,10 @@ function MemberArea() {
 
 function AccountContent() {
   const store = useStore();
+  const [params] = useSearchParams();
+  const integrated = !!store.user && params.get('account') !== 'classic';
   useEffect(() => { const previous = document.title; document.title = 'Account — DTH Parts Studio'; return () => { document.title = previous; }; }, []);
-  return <section className={`dth-container ${s.root}`} data-account-shell={store.user ? 'one' : undefined}>
+  return <section className={integrated ? 'dth-account-a-route' : `dth-container ${s.root}`} data-account-shell={integrated ? 'integrated-a' : store.user ? 'one' : undefined}>
     {FLOW && !store.user && <div className="dth-flow-note" role="note"><strong>UI rehearsal — not real authentication.</strong><br />Sign in: <code>demo@dth.test</code> · <code>DthFlow2026!</code><br />To try registration, use another fictitious <code>@dth.test</code> email and the same published password. Do not enter real credentials.</div>}
     {store.authLoading ? <Busy label="Checking your session…" /> : store.authError ? <div className={s.preview}><h1>Session unavailable.</h1><Notice error>{store.authError}</Notice><button className={s.primary} onClick={store.retrySession}>Try again</button></div> : PREVIEW ? <div className={s.preview}><h1>Your account.</h1><p>Accounts and saved orders are available in API mode.</p><Link className={s.primary} to="/shop">Explore parts</Link></div> : store.user ? <MemberArea key={store.user.id} /> : <AuthForm />}
   </section>;

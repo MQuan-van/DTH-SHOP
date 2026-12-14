@@ -71,6 +71,24 @@
 .note {font-size:12px;line-height:1.7;color:#b7cdd9;margin-block:18px;}
 .edit {color:#c5e2ff;font-size:13px;min-height:44px;display:grid;place-items:center;text-underline-offset:4px;}
 .error,.quoteError {border-radius:2px;line-height:1.65;}
+.lines .lineIssue {color:#ffcbbd;}
+.quoteRetry {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:6px 0;
+  border:0;
+  background:transparent;
+  color:#c5e2ff;
+  font:inherit;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  cursor:pointer;
+}
+.quoteRetry:hover {color:white;}
+.pendingNotice {margin-block:16px;padding:12px 14px;border:1px solid #557182;}
+.pendingNotice p {margin:0;color:#d4e8f3;}
+.pendingNotice :is(button,a) {margin-right:12px;}
 .page :is(button,a,input,textarea):focus-visible {outline:3px solid #287cff;outline-offset:4px;}
 .summary :is(button,a):focus-visible {outline-color:#a9d9ef;}
 .page :is(button,a,label) {touch-action:manipulation;}

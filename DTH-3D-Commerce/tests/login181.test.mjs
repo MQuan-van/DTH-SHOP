@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { accessDecision, accessDestination, guardsAccess, safeAccessReturn, visualPhase, scenePolicy, validateScenePhase } from '../frontend/src/experience/access181/access.logic.mjs';
+import { accessDecision, accessDestination, accessSessionNotice, guardsAccess, isWelcomeEntry, safeAccessReturn, visualPhase, scenePolicy, validateScenePhase } from '../frontend/src/experience/access181/access.logic.mjs';
 import { LOGO_MESHES } from '../frontend/src/experience/access181/logo.mesh.mjs';
 import { identity, multiply, rotation, translation, torus, spring, hexNut } from '../frontend/src/experience/access181/scene.geometry.mjs';
 const customer={id:'customer',role:'customer'},admin={id:'staff',role:'admin'};
@@ -13,17 +13,69 @@ test('Existing session does not force logout',()=>assert.equal(accessDecision({u
 test('Authenticated login URL redirects',()=>assert.equal(accessDecision({user:customer,pathname:'/login'}),'redirect'));
 test('Session check precedes the form',()=>assert.equal(accessDecision({authLoading:true}),'checking'));
 test('API errors never produce fake login',()=>assert.equal(accessDecision({authError:'offline'}),'connection-error'));
+test('Root Welcome can run while the auth API is pending or offline', () => {
+  for (const state of ['checking', 'connection-error', 'login']) {
+    assert.equal(isWelcomeEntry({ routeKey: '/', state }), true);
+  }
+});
+test('Welcome entry respects session recovery and direct Auth screens', () => {
+  const notice = 'Your session expired. Please sign in again.';
+  for (const state of ['checking', 'connection-error', 'login']) {
+    assert.equal(isWelcomeEntry({ routeKey: '/', state, notice }), false);
+    assert.equal(isWelcomeEntry({ routeKey: '/login', state }), false);
+  }
+  for (const state of ['configure', 'pass', 'redirect']) {
+    assert.equal(isWelcomeEntry({ routeKey: '/', state }), false);
+  }
+});
+test('access only shows known recovery messages after a session has ended', () => {
+  const chatEnded = 'Your chat session ended. Please sign in again.';
+  assert.equal(accessSessionNotice({ state: 'login', notice: chatEnded }), 'Your session ended. Please sign in to continue.');
+  assert.equal(accessSessionNotice({ state: 'login', notice: 'Your session expired. Please sign in again.' }), 'Your session expired. Please sign in again.');
+  const checkoutNotice = 'Your session ended. Sign in again with the same account to recover your bag.';
+  assert.equal(accessSessionNotice({ state: 'login', notice: checkoutNotice }), checkoutNotice);
+  for (const notice of ['', 'Signed out.', 'Session check failed. Check your connection.']) {
+    assert.equal(accessSessionNotice({ state: 'login', notice }), '');
+  }
+  for (const state of ['checking', 'connection-error', 'configure']) {
+    assert.equal(accessSessionNotice({ state, notice: chatEnded }), '');
+  }
+});
 test('Preview entry explains configuration',()=>assert.equal(accessDecision({mode:'preview'}),'configure'));
 test('Preview catalog still has read-only access',()=>assert.equal(accessDecision({mode:'preview',pathname:'/shop'}),'pass'));
 test('Flow mode is explicit and usable',()=>assert.equal(accessDecision({mode:'flow'}),'login'));
-test('Normal entry now goes to Shop, not Story',()=>assert.equal(accessDestination({user:customer}),'/story?intro=1'));
+test('Normal customer entry opens the Studio statement intro',()=>assert.equal(accessDestination({user:customer}),'/'));
 test('Normal staff entry goes to Admin',()=>assert.equal(accessDestination({user:admin}),'/admin'));
-test('Plain Account login goes to Shop',()=>assert.equal(accessDestination({pathname:'/account',user:customer}),'/story?intro=1'));
+test('Plain Account login opens the Studio statement intro',()=>assert.equal(accessDestination({pathname:'/account',user:customer}),'/'));
+test('All normal login entries resolve to the same Studio entrance', () => {
+  for (const pathname of ['/', '/login', '/login/', '/account', '/account/']) {
+    assert.equal(accessDestination({ pathname, user: customer }), '/');
+  }
+  assert.equal(accessDestination({ pathname: '/login', search: '?return=https%3A%2F%2Foutside.invalid', user: customer }), '/');
+});
+test('The Studio default preserves valid explicit protected destinations and Story visits', () => {
+  for (const target of ['/checkout', '/bag', '/account?view=orders', '/shop?mode=build', '/story']) {
+    assert.equal(accessDestination({ pathname: '/login', search: `?return=${encodeURIComponent(target)}`, user: customer }), target);
+  }
+  assert.equal(accessDestination({ pathname: '/story', user: customer }), '/story');
+});
 test('Direct checkout intent wins',()=>assert.equal(accessDestination({pathname:'/checkout',user:customer}),'/checkout'));
 test('Purchase return wins over role default',()=>assert.equal(accessDestination({search:'?return=%2Fbag',user:admin}),'/bag'));
 test('Shop query survives login',()=>assert.equal(accessDestination({pathname:'/shop',search:'?mode=build&q=brake%20set&category=brakes',user:customer}),'/shop?mode=build&q=brake+set&category=brakes'));
 test('Explicit Garage view survives login',()=>assert.equal(accessDestination({pathname:'/account',search:'?view=vehicle',user:customer}),'/account?view=vehicle'));
-test('Customer cannot select an Admin redirect',()=>assert.equal(accessDestination({pathname:'/login',search:'?return=%2Fadmin',user:customer}),'/story?intro=1'));
+test('My Builds survives a direct visit or an explicit return after login', () => {
+  const target = '/account?view=vehicle#my-builds';
+  assert.equal(accessDestination({ pathname: '/account', search: '?view=vehicle', hash: '#my-builds', user: customer }), target);
+  assert.equal(accessDestination({ pathname: '/login', search: `?return=${encodeURIComponent(target)}`, user: customer }), target);
+  assert.equal(safeAccessReturn('/account/?view=vehicle&token=ignored#my-builds'), target);
+});
+test('Other fragments and ambiguous My Builds returns remain blocked', () => {
+  for (const target of ['/shop?mode=build#my-builds', '/account#my-builds', '/account?view=orders#my-builds',
+    '/account?view=vehicle&view=orders#my-builds', '/account?view=vehicle#foreign']) {
+    assert.equal(safeAccessReturn(target), '');
+  }
+});
+test('Customer cannot select an Admin redirect',()=>assert.equal(accessDestination({pathname:'/login',search:'?return=%2Fadmin',user:customer}),'/'));
 for (const value of ['https://bad.test','//bad.test','/\\bad.test','javascript:alert(1)','/login','/','/login?return=/login','/shop#x','/products/%2e%2e/admin','/shop\u0000','/shop?return=//evil\n',null,{},'/admin/products']) {
   test(`Reject unsafe return: ${JSON.stringify(value)}`,()=>assert.equal(safeAccessReturn(value),''));
 }

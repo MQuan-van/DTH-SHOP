@@ -1,0 +1,24 @@
+.workshop-welcome > .dth-welcome-gradient,
+.workshop-shell > .workshop-backdrop {
+  background:
+    radial-gradient(ellipse at 76% 22%, #1237ce 0%, #0b1f6d 26%, transparent 62%),
+    radial-gradient(ellipse at 18% 78%, #1237ce 0%, #06113a 34%, transparent 69%),
+    #020617;
+}
+
+.workshop-welcome > .dth-welcome-gradient {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.workshop-welcome::before {
+  background: linear-gradient(180deg, #03081e96, transparent 23%, transparent 62%, #02071968);
+}
+
+/* The shared backdrop is below Welcome's own scrim and type. */
+.workshop-shell:has(> .workshop-backdrop[data-workshop-field-ready='true']) .dth-welcome-gradient {
+  visibility: hidden;
+}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const adminFile = name => readFile(new URL(`../frontend/src/shop/admin/ops18b/${name}`, import.meta.url), 'utf8');
+const supportFile = name => readFile(new URL(`../frontend/src/shop/support/${name}`, import.meta.url), 'utf8');
 
 test('Admin topbar has no manual motion toggle and Overview has no refresh icon', async () => {
   const [shared, overview] = await Promise.all([adminFile('ProShared.jsx'), adminFile('OverviewPro.jsx')]);
@@ -18,24 +19,26 @@ test('Focus mode and obsolete persisted controls are gone; motion follows access
   assert.match(ui, /motion:!reduced/);
 });
 
-test('Clear navigation to Overview and website Home is kept in Inbox', async () => {
-  const inbox = await adminFile('InboxPro.jsx');
-  assert.match(inbox, /className=\{calm\.backToOverview\} to="\/admin"/);
-  assert.match(inbox, /data-website-home to="\/"/);
-  assert.match(inbox, /<Hero inbox/);
+test('Inbox promotes the conversation workspace and retains account navigation', async () => {
+  const [entry,inbox] = await Promise.all([adminFile('InboxPro.jsx'),supportFile('AdminInboxWorkspace.jsx')]);
+  assert.match(entry,/<AdminInboxWorkspace variant="admin"/);
+  assert.match(inbox,/to="\/account\?view=messages"/);
+  assert.match(inbox,/aria-label="Back to conversations"/);
+  assert.doesNotMatch(entry+inbox,/<Hero\b|<iframe\b|useInboxKinetics/);
 });
 
 test('Existing real support behavior is preserved', async () => {
-  const inbox = await adminFile('InboxPro.jsx');
-  for (const expected of [
-    'support.revision','ChatThread key=', 'conversationId={id}', 'onMeta={setMeta}',
-    "method:'PUT'", 'onClick={resolve}', 'ReplyTools', 'CustomerPanel id={id}',
-    'data-selected={!!id}', 'data-inbox-thread-head', 'data-inbox-scroll-list',
-  ]) assert.ok(inbox.includes(expected), `Missing existing Inbox contract: ${expected}`);
-  assert.doesNotMatch(inbox, /setInterval\(|wheelDelta|preventDefault\(\).*scroll/);
+  const [inbox,hook,thread,provider]=await Promise.all([supportFile('AdminInboxWorkspace.jsx'),supportFile('useInbox.js'),supportFile('ChatThread.jsx'),supportFile('SupportProvider.jsx')]);
+  assert.equal((inbox.match(/<ChatThread\b/g)||[]).length,1,'One selected conversation renderer');
+  assert.match(inbox,/active=\{threadActive\}/);assert.match(inbox,/ReplyTools/);assert.match(inbox,/<CustomerContext/);
+  assert.match(hook,/support\.revision/);assert.match(hook,/method: 'PUT'/);
+  assert.match(thread,/return support\.subscribe/);assert.match(thread,/clientId:draft\.clientId/);
+  assert.match(thread,/if\(!active\)return/);assert.match(thread,/draftController\.isActive/);
+  assert.match(provider,/listeners\.current\.delete\(fn\)/);
+  assert.doesNotMatch(inbox+hook,/new EventSource|setInterval\(|wheelDelta|preventDefault\(\).*scroll/);
 });
 
-test('Animations target only queue DOM entering view and new message nodes', async () => {
+test('Retained legacy animation helper remains separate from chat transport', async () => {
   const hook=await adminFile('useInboxKinetics.js');
   assert.match(hook, /IntersectionObserver/);
   assert.match(hook, /MutationObserver/);
@@ -45,11 +48,11 @@ test('Animations target only queue DOM entering view and new message nodes', asy
   assert.doesNotMatch(hook, /fetch\(|studioRequest|sendMessage|addEventListener\(['"]wheel/);
 });
 
-test('Animation stylesheet is scoped, responsive and respects reduced-motion', async () => {
-  const css=await adminFile('adminKinetic19C.module.css');
-  assert.match(css,/\.root \[data-inbox-hero\]/);
-  assert.match(css,/\[data-inbox-workspace\]/);
+test('Shared Inbox styles are scoped, responsive and respect reduced-motion', async () => {
+  const css=await supportFile('admin-inbox.css');
+  assert.match(css,/\.dth-inbox-workspace/);
+  assert.match(css,/\.dth-inbox\[data-selected=true\] \.dth-inbox-queue\{display:none\}/);
   assert.match(css,/prefers-reduced-motion:reduce/);
-  assert.match(css,/max-width:680px/);
-  assert.doesNotMatch(css,/\.dth-admin\s*\{|@import|url\(https?:/);
+  assert.match(css,/max-width:760px/);
+  assert.doesNotMatch(css,/\.dth-admin\s*\{|\.account-a\s*\{|@import|url\(https?:/);
 });

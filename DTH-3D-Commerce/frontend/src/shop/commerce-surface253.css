@@ -1,0 +1,49 @@
+.dth-store.s253-commerce {
+  --one-ink: #eef4ff;
+  --one-muted: #a1aec4;
+  background: #050a16;
+  color: #eef4ff;
+  color-scheme: dark;
+  min-height: 100svh;
+}
+html[data-dth23] .dth-store.s253-commerce>header.dth-header.c23-header {
+  background: #0c1528f5;
+  color: #eef4ff;
+  border-color: #293952;
+  box-shadow: none;
+}
+.s253-commerce .c23-brand-caption { color: #c3cfe2; opacity: 1; }
+html[data-dth23] .dth-store.s253-commerce .c23-main-nav>a { color: #c3cfe2; opacity: 1; }
+html[data-dth23] .dth-store.s253-commerce .c23-main-nav>a[aria-current='page'] { color: #fff; }
+.s253-commerce .c23-nav-marker { background: #2457ff; }
+html[data-dth23] .dth-store.s253-commerce .c23-header :is(button,.r232-account-access,.c23-header-bag) {
+  background: #14213a; border-color: #293952; color: #eef4ff;
+}
+html[data-dth23] .dth-store.s253-commerce .c23-header :is(button,.r232-account-access,.c23-header-bag):hover:not(:disabled) {
+  background: #1d304f; border-color: #8bb2ff;
+}
+.s253-commerce .c23-header .r232-member-avatar { background: #213653; color: #eef4ff; }
+html[data-dth23] .dth-store.s253-commerce .c23-header :is(a,button):focus-visible {
+  outline: 2px solid #8bb2ff; outline-offset: 3px;
+}
+html[data-dth23] .dth-store.s253-commerce>.dth-demo-banner,
+.s253-commerce .dth-footer { background: #0c1528; color: #a1aec4; border-color: #293952; }
+.s253-commerce .dth-footer :is(a,p,span) { color: #bac7dc; }
+html[data-dth-store] .dth-store.s253-commerce footer.dth-footer {
+  background: #0c1528; color: #bac7dc; border-color: #293952;
+}
+html:has(.s253-commerce) .p24-vehicle-picker {
+  background: #0c1528; color: #eef4ff; border-color: #293952; color-scheme: dark;
+}
+html:has(.s253-commerce) .p24-vehicle-picker :is(h2,h3,label,p,small) { color: #c3cfe2; }
+html:has(.s253-commerce) .p24-vehicle-picker :is(select,button) {
+  background: #14213a; color: #eef4ff; border-color: #3a4e70;
+}
+html:has(.s253-commerce) .p24-vehicle-picker button[type='submit'] { background: #2457ff; border-color: #2457ff; }
+.s253-commerce :is(.dth-empty,.dth-empty h1,.dth-empty p) { color: #eef4ff; }
+.s253-commerce :is(button,input,select,a):focus-visible { outline: 2px solid #8bb2ff; outline-offset: 3px; }
+
+/* Native focus/scrollIntoView leaves room for the shared header and Support. */
+.s253-commerce :is(.ux17-card-actions, .dth-story214-actions) > :is(a, button) {
+  scroll-margin-block: 112px calc(96px + env(safe-area-inset-bottom, 0px));
+}

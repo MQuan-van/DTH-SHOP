@@ -1,0 +1,121 @@
+.dth-industrial-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  isolation: isolate;
+  color: var(--industrial-text, #e8eef8);
+  outline-offset: -4px;
+}
+.dth-industrial-stage:focus-visible {
+  outline: 2px solid var(--industrial-accent, #005bff);
+}
+.dth-industrial-stage__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.dth-industrial-stage[data-phase="ready"] .dth-industrial-stage__canvas {
+  opacity: 1;
+  pointer-events: auto;
+  animation: industrial-model-reveal 480ms cubic-bezier(.22,1,.36,1) both;
+}
+.dth-industrial-stage__canvas canvas { cursor: grab; }
+.dth-industrial-stage__canvas canvas:active { cursor: grabbing; }
+.dth-industrial-stage__floor {
+  position: absolute;
+  width: 68%;
+  height: 12%;
+  left: 16%;
+  bottom: 13%;
+  z-index: 0;
+  background: radial-gradient(ellipse, rgba(0, 5, 15, 0.62), transparent 68%);
+  pointer-events: none;
+}
+.dth-industrial-stage__status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px;
+  text-align: center;
+  z-index: 2;
+}
+.dth-industrial-stage__status p {
+  margin: 0;
+  max-width: 38ch;
+  color: #a7b5cd;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dth-industrial-stage__status button,
+.dth-industrial-stage__buttons button {
+  appearance: none;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid rgba(146, 171, 211, 0.3);
+  border-radius: 3px;
+  background: rgba(8, 17, 32, 0.76);
+  color: #e8eef8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.dth-industrial-stage__status button:hover,
+.dth-industrial-stage__buttons button:hover {
+  background: #0a204e;
+  border-color: #548bff;
+}
+.dth-industrial-stage__status button:focus-visible,
+.dth-industrial-stage__buttons button:focus-visible {
+  outline: 2px solid #6197ff;
+  outline-offset: 3px;
+}
+.dth-industrial-stage__buttons button:disabled { opacity: 0.4; cursor: default; }
+.dth-industrial-stage__tools {
+  position: absolute;
+  inset: auto 20px 18px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.dth-industrial-stage__buttons { display: flex; align-items: center; gap: 5px; }
+.dth-industrial-stage__hint { font-size: 11px; color: #a1aec4; }
+.dth-industrial-stage__loading {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #34415a;
+  border-top-color: #6197ff;
+  border-radius: 50%;
+  animation: dth-industrial-stage-loading 900ms linear infinite;
+}
+.dth-industrial-stage__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@keyframes dth-industrial-stage-loading { to { transform: rotate(360deg); } }
+@keyframes industrial-model-reveal { from { opacity: .1; } to { opacity: 1; } }
+.dth-industrial-stage[data-reduced] .dth-industrial-stage__loading { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dth-industrial-stage__loading { animation: none; }
+  .dth-industrial-stage__buttons button,
+  .dth-industrial-stage__status button { transition: none; }
+}

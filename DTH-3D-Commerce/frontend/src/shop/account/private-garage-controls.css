@@ -1,0 +1,82 @@
+/* Shared presentation for the Garage and its sign-in screen. */
+.private-garage {
+  --pg-paper: var(--one-paper, #f6f9fc);
+  --pg-ink: var(--one-ink, #162a3d);
+  --pg-navy: #0c2435;
+  --pg-muted: #455d70;
+  --pg-blue: #1855c6;
+  --pg-line: #cbd8e3;
+  --pg-control: 48px;
+  --pg-ease: var(--one-ease, cubic-bezier(.22, 1, .36, 1));
+}
+
+.private-garage :is(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--pg-blue);
+  outline-offset: 3px;
+}
+
+.private-garage :is(button, a, summary) {
+  touch-action: manipulation;
+}
+
+.private-garage .garage-primary {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: var(--pg-control);
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  font: 750 14px/1.3 var(--one-font, 'Segoe UI', Arial, sans-serif);
+}
+
+.private-garage .garage-primary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pg-blue);
+  box-shadow: inset 0 -3px #092f80;
+  content: "";
+}
+
+.private-garage .garage-primary::before,
+.private-garage .garage-primary-label {
+  transition: transform 140ms var(--pg-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .private-garage .garage-primary:hover:not(:disabled, [aria-disabled="true"])::before {
+    background: #154fae;
+  }
+
+  .private-garage .garage-primary:hover:not(:disabled, [aria-disabled="true"], :active)::before,
+  .private-garage .garage-primary:hover:not(:disabled, [aria-disabled="true"], :active) .garage-primary-label {
+    transform: translateY(-1px);
+  }
+}
+
+.private-garage .garage-primary:active:not(:disabled, [aria-disabled="true"])::before,
+.private-garage .garage-primary:active:not(:disabled, [aria-disabled="true"]) .garage-primary-label {
+  transform: translateY(2px);
+}
+
+.private-garage .garage-primary:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .private-garage .garage-primary::before,
+  .private-garage .garage-primary .garage-primary-label {
+    transition: none;
+    transform: none !important;
+  }
+}

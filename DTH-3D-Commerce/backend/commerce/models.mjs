@@ -15,6 +15,8 @@ const Product =
   accent: String, 
   modelUrl: String, 
   imageUrl: String, 
+  // Only the verified Admin AI Asset handoff can write this private provenance.
+  aiAssetSource: { type: Schema.Types.Mixed, select: false, default: undefined },
   vehicleIds: [String],
   // DTH21.2: written only by the authenticated 3D setup endpoint.
   presentation3d: { type: Schema.Types.Mixed, default: undefined },
@@ -22,6 +24,7 @@ const Product =
   assetLicense: String, 
   featured: Boolean, variantGroup: String, 
   availabilityStatus: String, 
+  buildReleasePolicy: { type: String, enum: ['automatic', 'admin-review'], default: 'admin-review' },
   stockQty: Number, leadTimeDays: Number, 
   active: { type: Boolean, default: true }, 
   demoOnly: { type: Boolean, default: true },
@@ -42,6 +45,9 @@ const User =
     validate: { validator: ids => ids === undefined || (ids.length <= 3 && new Set(ids).size === ids.length), message: 'Choose up to three distinct NVX versions.' } },
   garageRevision: { type: Number, default: 0, min: 0, validate: Number.isSafeInteger },
   email: { type: String, required: true, unique: true }, 
+  displayName: { type: String, default: '', maxlength: 80 },
+  phone: { type: String, default: '', validate: value => value === '' || /^\+?\d{7,15}$/.test(value) },
+  profileRevision: { type: Number, default: 0, min: 0, validate: Number.isSafeInteger },
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['customer', 'admin'], 
     default: 'customer' }, 
@@ -66,6 +72,8 @@ const orderSchema = new Schema({
   total: Number, 
   currency: String, 
   paymentStatus: String,
+  // Opt-in versioned test settlement. Legacy simulated/COD orders stay unchanged.
+  commerce: { type: Schema.Types.Mixed, default: undefined },
   quotedAt: Date, 
   quoteFingerprint: String,
   checkout: { recipientName: String, phone: String, email: String, addressLine: String, city: String, note: String,
@@ -76,3 +84,4 @@ orderSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
 orderSchema.index({ userId: 1, createdAt: -1, _id: -1 });
 const Order = mongoose.model('StoreOrder', orderSchema);
 export { Product, Vehicle, User, Session, Order };
+export { SavedBuild } from './saved-builds/model.mjs';

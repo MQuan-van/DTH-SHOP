@@ -39,10 +39,10 @@ export function orbitFitBox23(options){
  for(let i=0;i<48;i++)radius=Math.max(radius,fitBox23({...options,theta:i*Math.PI/24}).radius);
  return {...base,radius:radius*1.005};
 }
-export function accountPose23({radius,height,dimensions,aspect,fov=35,mode='overview'}){
+export function accountPose23({dimensions,aspect,fov=35,mode='overview'}){
   if(!vector(dimensions)||dimensions.some(n=>n<=0))throw Error('Account dimensions are unavailable.');
   const [x,y,z]=dimensions;
-  return orbitFitBox23({min:[-x/2,0,-z/2],max:[x/2,y,z/2],aspect,fov,theta:Math.PI*(mode==='vehicle'?.32:.24),phi:Math.PI*.395,padding:1.14});
+  return fitBox23({min:[-x/2,0,-z/2],max:[x/2,y,z/2],aspect,fov,theta:mode==='vehicle'?-.32:-.45,phi:1.42,padding:1.13});
 }
 export function nav23(path='/',search=''){
   if(path==='/')return 'studio';if(path.startsWith('/story'))return 'story';

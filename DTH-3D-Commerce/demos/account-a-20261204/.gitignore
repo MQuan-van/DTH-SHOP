@@ -1,0 +1,4 @@
+.vite-cache/
+dist/
+dev.log
+dev-error.log

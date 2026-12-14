@@ -61,5 +61,12 @@ test('two editors cannot silently overwrite each other',async()=>{const api=fake
 test('endpoint rejects injected model paths',async()=>{const api=fakeAPI(),b=body(api.getDoc());b.settings.assetUrl='https://attacker.invalid/model.glb';assert.equal((await api.request('PUT',{body:b})).code,400);assert.equal(api.checks.writes,0);});
 test('endpoint rejects arbitrary IDs before database updates',async()=>{const api=fakeAPI();assert.equal((await api.request('GET',{params:{id:'../users'}})).code,404);});
 test('render module uses the existing bounded loader and does not remesh or recolour',async()=>{const s=await readFile(new URL('../frontend/src/shop/presentation21/ProductPresentationPreview21.jsx',import.meta.url),'utf8');assert.match(s,/useProfiledModel\(base,selection,onFailure\)/);assert.doesNotMatch(s,/\.material\s*=|\.geometry\s*=|\.color\.set|decimat|simplif/i);assert.doesNotMatch(s,/<img\b|ProductStudioTools21/);});
-test('card consumes the common presentation renderer instead of a photograph',async()=>{const s=await readFile(new URL('../frontend/src/shop/presentation21/ConfiguredCard21.jsx',import.meta.url),'utf8');assert.match(s,/ProductPresentationPreview21/);assert.match(s,/IntersectionObserver/);assert.doesNotMatch(s,/ProductImage|<img\b/);});
+test('card keeps the common presentation renderer and real image fallback without a second loader',async()=>{
+  const s=await readFile(new URL('../frontend/src/shop/presentation21/ConfiguredCard21.jsx',import.meta.url),'utf8');
+  assert.match(s,/ProductPresentationPreview21/);
+  assert.match(s,/IntersectionObserver/);
+  assert.match(s,/ProductImage/);
+  assert.match(s,/isPresentationModel21/);
+  assert.doesNotMatch(s,/GLTFLoader|new\s+(?:THREE\.)?WebGLRenderer/);
+});
 test('editor has explicit save and no Meshy generation call',async()=>{const s=await readFile(new URL('../frontend/src/shop/admin/presentation21/Product3DEditor21.jsx',import.meta.url),'utf8');assert.match(s,/Save 3D setup/);assert.match(s,/expectedRevision/);assert.doesNotMatch(s,/api\.meshy|\/ai-assets\/jobs/);});

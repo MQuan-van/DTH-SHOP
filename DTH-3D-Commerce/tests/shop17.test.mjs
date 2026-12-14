@@ -34,9 +34,25 @@ test('Shop integrates compact presentation without a second filter state',async(
 test('drawer retains its existing focus restoration',async()=>{const s=await read('catalog/ShopPage.jsx');assert.match(s,/restoreFocus=\{filterTrigger.current\}/);assert.match(s,/onChooseVehicle=\{openVehicle\}/);});
 test('product and Quick view are distinct non-nested actions',async()=>{const s=await read('ux17/ShopProductCard.jsx');assert.match(s,/to=\{href\} state=\{\{ fromShop \}\}/);assert.match(s,/onQuickView\(product.id, event.currentTarget\)/);assert.doesNotMatch(s,/preventDefault\(|<canvas|<video/);});
 test('changing NVX never changes bag or default account',async()=>{const s=await read('ux17/VehicleBar.jsx');assert.match(s,/store.setVehicle\(id\)/);assert.match(s,/fit: 'match', page: 1/);assert.doesNotMatch(s,/setBag|setUser|saveAccountVehicle|fetch\(/);});
-test('real disclosures preserve their original anchor IDs',async()=>{const s=await read('product/ProductDecisionPage.jsx');for(const id of ['about','specs','fitment'])assert.match(s,new RegExp(`<Disclosure id="dth-product-${id}"`));assert.match(s,/Synthetic demo mappings only/);assert.match(s,/Simulated purchase/);});
+test('visible product details and the specs disclosure retain their original anchor IDs', async () => {
+  const source = await read('product/ProductDecisionPage.jsx');
+  assert.match(source, /<div id="dth-product-about">/);
+  assert.match(source, /<div id="dth-product-fitment">/);
+  assert.match(source, /<Disclosure id="dth-product-specs"/);
+  assert.match(source, /<FitmentStatus/);
+});
 test('purchase still uses validation and accepted store operation',async()=>{const s=await read('product/ProductDecisionPage.jsx');assert.match(s,/validatePurchase\(\{/);assert.match(s,/if \(!store.add\(checked.product, checked.vehicleId, checked.quantity\)\)/);assert.match(s,/blocked \|\| cooldown \|\| !state.available/);});
-test('3D scene, readiness, failover and keyboard controls remain',async()=>{const s=await read('product/ProductMedia.jsx');assert.match(s,/<Scene\b[^>]*\bproduct=\{product\}/);for(const token of ['onAssetReport={reportAsset}','PRODUCT_VIEW.timeoutMs','onKeyDown={keyboard}',"useState(() => initialSpin21(product, policy))","imageMode()",'Retry 3D'])assert.ok(s.includes(token),token);assert.match(s,/import\s*\{\s*initialSpin21\s*\}\s*from\s*['"]\.\.\/\.\.\/\.\.\/\.\.\/shared\/productPresentation21\.mjs['"]/);assert.match(s,/<Disclosure id="dth-product-tools"/);assert.doesNotMatch(s,/<video/);});
+test('3D scene, readiness, failover and keyboard controls remain', async () => {
+  const source = await read('product/ProductMedia.jsx');
+  assert.match(source, /<Scene\b[^>]*\bproduct=\{product\}/);
+  assert.match(source, /<ProductImage\s+product=\{catalogProduct\}/);
+  assert.match(source, /const live = show && ready/);
+  assert.match(source, /const request = preference === 'auto' \? !policy\.saveData/);
+  for (const token of ['onAssetReport={reportAsset}', 'PRODUCT_VIEW.timeoutMs', 'onKeyDown={keyboard}',
+    'initialSpin21(product, policy)', 'imageMode()', 'Retry 3D']) assert.ok(source.includes(token), token);
+  assert.match(source, /<Disclosure id="dth-product-tools"/);
+  assert.doesNotMatch(source, /<video/);
+});
 test('basic view controls remain outside the advanced disclosure',async()=>{const s=await read('product/ProductMedia.jsx');assert.ok(s.indexOf('aria-label="3D view controls"')<s.indexOf('<Disclosure id="dth-product-tools"'));assert.ok(s.indexOf('aria-label="3D study mode"')>s.indexOf('<Disclosure id="dth-product-tools"'));});
 test('disclosure has native semantics and removable hash listener',async()=>{const s=await read('ux17/Disclosure.jsx');assert.match(s,/<details /);assert.match(s,/<summary>/);assert.match(s,/removeEventListener\('hashchange'/);assert.doesNotMatch(s,/setInterval|setTimeout|dangerouslySetInnerHTML/);});
 test('CSS scopes and motion opt-out remain',async()=>{const s=await read('ux17/commerce17.css');assert.match(s,/prefers-reduced-motion:reduce/);assert.match(s,/data-motion="off"/);assert.doesNotMatch(s,/\.dth-header|\[data-dth-ignition\]|(?:^|\n)\s*(?:html|body|canvas)\s*\{/);});

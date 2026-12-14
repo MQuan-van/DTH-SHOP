@@ -14,13 +14,14 @@ function download233(value,name){
 }
 
 /** Same interface as VehicleStage23; Build's selection, shortlist and 23.2 popup remain untouched. */
-export default function VehicleStage233({spec,system='',onSystem,apiRef,author=false,reduced=false,compact=false,blocked=false}){
+export default function VehicleStage233({spec,system='',onSystem,apiRef,author=false,reduced=false,compact=false,blocked=false,presentation=''}){
  const root=useRef(null),host=useRef(null),stage=useRef(null),latest=useRef({}),live=useRef(false),fetchRef=useRef(null),metaRef=useRef(null),profileRef=useRef(null);
  const labels=useRef(new Map()),lines=useRef(new Map()),dots=useRef(new Map()),selector=useRef(null),editor=useRef(null),activeRef=useRef(''),key=assetKey23(spec);
  const [status,setStatus]=useState({phase:'idle'}),[attempt,setAttempt]=useState(0),[metadata,setMetadata]=useState(null),[profile,setProfile]=useState(null);
  const [view,setView]=useState({mode:'auto',slot:'',message:''}),[orbit,setOrbit]=useState(false),[armed,setArmed]=useState('');
  const [editorSlot,setEditorSlot]=useState('suspension-rear'),[pending,setPending]=useState(null),[pickRadius,setPickRadius]=useState(.18),[message,setMessage]=useState(''),[dirty,setDirty]=useState(false),[reload,setReload]=useState(0);
  const allowed=useStartupAllowed();
+ const showroom=presentation==='showroom'&&!author;
  latest.current={spec,system,onSystem,author,reduced,compact,blocked,orbit,armed};
  const ready=status.phase==='ready'&&status.key===key;
  const apply=useCallback((value,meta)=>{
@@ -49,7 +50,7 @@ export default function VehicleStage233({spec,system='',onSystem,apiRef,author=f
      if(started||!alive)return;started=true;setStatus({phase:'loading'});
      try {
        const {createHotspotStage233}=await import('./createHotspotStage233.mjs');if(!alive)return;
-       engine=createHotspotStage233(host.current,{compact:latest.current.compact,
+       engine=createHotspotStage233(host.current,{compact:latest.current.compact,presentation:showroom?'showroom':'',
          onStatus:s=>{if(alive)setStatus(s);},onView:v=>{if(alive){setView(v);if(v.mode==='orbit'&&v.message)setOrbit(true);}},onProjection:project,
          onSelect:id=>choose(id),
          onMetadata:meta=>{if(!alive)return;metaRef.current=meta;profileRef.current=null;setMetadata(meta);setProfile(null);setMessage('');},
@@ -59,15 +60,15 @@ export default function VehicleStage233({spec,system='',onSystem,apiRef,author=f
          },
        });
        stage.current=engine;engine.setVisible(inView);
-       engine.setOptions({motion:!latest.current.reduced,interactive:latest.current.orbit,blocked:latest.current.blocked,authoring:''});
+       engine.setOptions({motion:!latest.current.reduced,interactive:latest.current.orbit,blocked:latest.current.blocked,authoring:'',compact:latest.current.compact});
        void engine.select(latest.current.spec);
-       if(apiRef)apiRef.current={reset:()=>{activeRef.current='';setOrbit(false);setArmed('');setPending(null);latest.current.onSystem?.('');engine.reset();},command:name=>engine.command(name),focus:id=>engine.focus(id)};
-     }catch(e){if(alive)setStatus({phase:'error',message:e.message,fatal:true});}
+       if(apiRef)apiRef.current={reset:()=>{activeRef.current='';setOrbit(false);setArmed('');setPending(null);latest.current.onSystem?.('');engine.reset();},command:name=>engine.command(name),focus:id=>engine.focus(id),assemblyStatus:engine.assemblyState,captureStock:engine.captureStock};
+     }catch(e){if(alive)setStatus({phase:'error',message:showroom&&/WebGL context/i.test(e.message)?'This browser could not start WebGL. Check graphics acceleration and retry.':e.message,fatal:true});}
    }
    const observer=new IntersectionObserver(entries=>{inView=entries[0]?.isIntersecting===true;engine?.setVisible(inView);if(inView)void begin();},{rootMargin:'120px 0px'});
    observer.observe(host.current);
    return()=>{alive=false;live.current=false;observer.disconnect();fetchRef.current?.abort();engine?.dispose();if(stage.current===engine)stage.current=null;if(apiRef)apiRef.current=null;};
- },[allowed,attempt,apiRef,project,choose]);
+ },[allowed,attempt,apiRef,project,choose,showroom]);
  useEffect(()=>{
    fetchRef.current?.abort();metaRef.current=null;profileRef.current=null;activeRef.current='';
    setMetadata(null);setProfile(null);setPending(null);setMessage('');setDirty(false);setOrbit(false);setArmed('');
@@ -90,8 +91,8 @@ export default function VehicleStage233({spec,system='',onSystem,apiRef,author=f
    void load();return()=>controller.abort();
  },[metadata,key,reload,apply]);
  useEffect(()=>{
-   stage.current?.setOptions({motion:!reduced,interactive:orbit||!!armed,blocked,authoring:author?armed:''});
- },[reduced,orbit,armed,blocked,author]);
+   stage.current?.setOptions({motion:!reduced,interactive:orbit||!!armed,blocked,authoring:author?armed:'',compact});
+ },[reduced,orbit,armed,blocked,author,compact]);
  useEffect(()=>{
    if(!ready)return;
    if(!system){activeRef.current='';setOrbit(false);setArmed('');stage.current?.reset();return;}
@@ -110,9 +111,12 @@ export default function VehicleStage233({spec,system='',onSystem,apiRef,author=f
  },[dirty,author]);
  useLayoutEffect(()=>{
    if(reduced||!ready)return;
-   const context=gsap.context(()=>{gsap.from('[data-h233-enter]',{opacity:0,y:6,duration:.24,stagger:.035,ease:'power2.out'});},root);
+   const context=gsap.context(()=>{
+     gsap.from('[data-h233-enter]',{opacity:0,y:6,duration:.24,stagger:.035,ease:'power2.out'});
+     if(showroom&&host.current)gsap.fromTo(host.current,{opacity:.55},{opacity:1,duration:.34,ease:'power2.out',clearProps:'opacity'});
+   },root);
    return()=>context.revert();
- },[ready,reduced]);
+ },[ready,reduced,showroom]);
  function toggleOrbit(){const next=!orbit;setArmed('');setOrbit(next);stage.current?.setOptions({interactive:next,authoring:''});if(!next&&!activeRef.current)stage.current?.reset();}
  function mark(){if(!ready||blocked||!author)return;setPending(null);setArmed(editorSlot);setOrbit(true);if(editor.current)editor.current.open=false;setMessage('Drag to see the correct surface, then click once to mark it.');stage.current?.setOptions({interactive:true,authoring:editorSlot});}
  function confirmPoint(){
@@ -132,7 +136,7 @@ export default function VehicleStage233({spec,system='',onSystem,apiRef,author=f
  async function importProfile(event){const input=event.currentTarget,file=input.files?.[0],meta=metadata;input.value='';if(!file||!meta||!author)return;try{if(file.size>65536)throw Error('Focus JSON must be 64 KB or smaller.');const data=JSON.parse(await file.text());if(!live.current||metaRef.current!==meta)return;apply(data,meta);setDirty(true);setPending(null);setMessage('Profile imported and validated against this loaded model. Export to publish.');}catch(e){if(live.current&&metaRef.current===meta)setMessage(e.message);}}
  const ids=Object.keys(profile?.anchors||{}).filter(id=>!slot233(id)?.legacy),selected=view.slot||activeRef.current;
  const legacyCount=Object.keys(profile?.anchors||{}).length-ids.length;
- return <div ref={root} className="c23-vehicle-stage h233" data-hotspots233 data-ready={ready} data-orbit={orbit} data-mode={view.mode} data-blocked={blocked}>
+ return <div ref={root} className="c23-vehicle-stage h233" data-hotspots233 data-presentation={showroom?'showroom':undefined} data-ready={ready} data-orbit={orbit} data-mode={view.mode} data-blocked={blocked}>
   <div className="c23-vehicle-shadow" aria-hidden="true"/>
   <div ref={host} className="c23-vehicle-host" role="img" aria-label={`${spec?.label||'Vehicle'} 3D preview. Use the view selector to explore authored points.`}/>
   {armed&&<div className="h233-marking" role="status">Click the {slot233(armed)?.label.toLowerCase()} surface<button type="button" onClick={()=>{setArmed('');if(editor.current)editor.current.open=true;}}>Cancel</button></div>}
@@ -145,7 +149,7 @@ export default function VehicleStage233({spec,system='',onSystem,apiRef,author=f
    {orbit&&<><button type="button" className="c23-tool" aria-label="Zoom in" disabled={!ready||blocked} onClick={()=>stage.current?.command('in')}><Icon23 name="plus"/></button><button type="button" className="c23-tool" aria-label="Zoom out" disabled={!ready||blocked} onClick={()=>stage.current?.command('out')}><Icon23 name="minus"/></button><button type="button" className="c23-tool" disabled={!ready||blocked} onClick={()=>stage.current?.command('left')}>Left</button><button type="button" className="c23-tool" disabled={!ready||blocked} onClick={()=>stage.current?.command('right')}>Right</button></>}
    <button type="button" className="c23-tool" disabled={!ready||blocked} onClick={reset}><Icon23 name="reset"/>Full vehicle</button>
   </div>
-  <p className="h233-feedback" role="status" aria-live="polite">{view.message || (ready&&!ids.length ? 'Choose a category below. Focus points are not yet published for this vehicle.' : '')}</p>
+  <p className="h233-feedback" role="status" aria-live="polite">{view.message || (ready&&!ids.length ? 'Focus points are not yet published for this vehicle.' : '')}</p>
   {author&&ready&&<details className="h233-editor" ref={editor}><summary>Calibrate hotspots <span>{ids.length} authored{dirty?' · not exported':''}</span></summary>
    <div className="h233-editor-body">
     <p>Mark a real surface, frame the detail, then confirm. Geometry and database are not changed.</p>

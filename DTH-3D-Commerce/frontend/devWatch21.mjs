@@ -1,8 +1,7 @@
-/** Prevent Vite from watching generated binary assets and their atomic .tmp files.
- * Files are still served normally. Refresh manually after replacing the same URL.
- * Only Vite's dev watcher is affected; this does not hide backend process errors.
+/** Ignore files being prepared by the AI product exporter.
+ * Vite needs add events for the completed GLBs and previews to serve their public URLs.
  */
-export const GENERATED_ASSET21 = /(?:^|[\\/])public[\\/](?:models|previews)[\\/]ai-products(?:[\\/]|$)/i;
+export const GENERATED_ASSET21 = /(?:^|[\\/])public[\\/](?:models|previews)[\\/]ai-products[\\/][^\\/]+\.tmp$/i;
 export function ignoreGeneratedAssets21() {
   return {
     name: 'dth-generated-asset-watch-21', apply: 'serve',

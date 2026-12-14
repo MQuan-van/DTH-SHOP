@@ -1,0 +1,47 @@
+.r232-dialog.s253-build-receipt,
+.r232-dialog.s253-build-replace {
+  --b241-receipt-ink: #eef4ff;
+  --b241-receipt-muted: #a1aec4;
+  --b241-receipt-blue: #2457ff;
+  --b241-receipt-rule: #293952;
+  inset: 0;
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid #293952;
+  border-block-start: 3px solid #2457ff;
+  border-radius: 8px;
+  background: #0c1528;
+  color: #eef4ff;
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.s253-build-receipt::backdrop,
+.s253-build-replace::backdrop { background: #020511c9; }
+.s253-build-receipt .r232-confirm-art { background: #14213a; }
+.s253-build-receipt .r232-confirm-art img { width: 100%; height: 100%; object-fit: contain; }
+.s253-build-receipt .r232-success { color: #9dbaff; }
+.s253-build-receipt .r232-replacement { color: #d2dfff; background: #172746; }
+.s253-build-receipt .r232-action,
+.s253-build-replace .r232-action { min-height: 48px; background: #2457ff; color: #fff; border-color: #2457ff; }
+.s253-build-receipt .r232-secondary,
+.s253-build-replace .r232-secondary { background: #14213a; color: #eef4ff; border-color: #3a4e70; }
+.s253-build-receipt .r232-secondary:hover,
+.s253-build-receipt .r232-close:hover { background: #1d304f; }
+.s253-build-receipt :is(button,a):focus-visible,
+.s253-build-replace :is(button,a):focus-visible { outline: 2px solid #8bb2ff; outline-offset: 3px; }
+.s253-build-error { grid-column: 1 / -1; color: #ffb8b8; }
+.s253-build-instruction { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.s253-build-explanation { margin-block: 14px; color: #c8d5ed; }
+.s253-build-replace .r232-confirm-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.s253-build-replace .r232-action { text-align: center; text-decoration: none; }
+.s253-build-receipt .r232-action:hover:not(:disabled),
+.s253-build-replace .r232-action:hover:not(:disabled) { background: #1747dc; color: #fff; }
+.s253-build-receipt .r232-secondary:hover:not(:disabled),
+.s253-build-replace .r232-secondary:hover:not(:disabled) { background: #1d304f; color: #eef4ff; }
+@media (max-width: 600px) {
+  .r232-dialog.s253-build-receipt { inset: 0; margin: auto; width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+  .s253-build-receipt .r232-confirm-actions { grid-template-columns: 1fr; }
+}

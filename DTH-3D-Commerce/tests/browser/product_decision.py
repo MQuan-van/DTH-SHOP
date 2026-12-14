@@ -108,7 +108,7 @@ with sync_playwright() as p:
             if w in [390,1440]: page.screenshot(path=str(OUT/f'detail-{w}.png'),full_page=True)
         # Per-line maximum remains enforced after reload, not interpreted as stock.
         page.evaluate("localStorage.setItem('dth.flow.bag.v1',JSON.stringify([{productId:'apex-suspension',vehicleId:'yamaha-nvx-v1',quantity:10}]))")
-        page.reload();expect(page.get_by_role('button',name='Demo limit reached',exact=True)).to_be_disabled();ok('ten-item demo limit enforced')
+        page.reload();expect(page.get_by_role('button',name='Bag limit reached',exact=True)).to_be_disabled();ok('ten-item bag limit enforced')
         page.goto(BASE+'/products/does-not-exist');expect(page.get_by_role('heading',name='This part of the studio is empty.')).to_be_visible();ok('unknown product still returns existing not-found view')
         page.goto(BASE+'/products/apex-suspension');expect(page.locator('[data-product-detail]')).to_be_visible();ok('unmount/remount does not lose route')
         assert not errors, errors

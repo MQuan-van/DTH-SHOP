@@ -1,0 +1,557 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T16:27:15.653Z",
+  "title": "Design System: DTH Account A — isolated proposal",
+  "extensions": {
+    "colorMeta": {
+      "hyper-blue": {
+        "role": "primary",
+        "displayName": "Hyper Blue",
+        "canonical": "#2457ff",
+        "tonalRamp": [
+          "oklch(0.15 0.0950 265.07)",
+          "oklch(0.26 0.1647 265.07)",
+          "oklch(0.38 0.2407 265.07)",
+          "oklch(0.50 0.2534 265.07)",
+          "oklch(0.62 0.2534 265.07)",
+          "oklch(0.74 0.2534 265.07)",
+          "oklch(0.86 0.1419 265.07)",
+          "oklch(0.95 0.0507 265.07)"
+        ],
+        "purpose": "Authored CSS action accent. All tonalRamp arrays are synthesized preview strips, not shipped CSS scales."
+      },
+      "hyper-blue-hover": {
+        "role": "primary",
+        "displayName": "Hyper Blue Hover",
+        "canonical": "#416dff",
+        "tonalRamp": [
+          "oklch(0.15 0.0834 266.61)",
+          "oklch(0.26 0.1445 266.61)",
+          "oklch(0.38 0.2112 266.61)",
+          "oklch(0.50 0.2223 266.61)",
+          "oklch(0.62 0.2223 266.61)",
+          "oklch(0.74 0.2223 266.61)",
+          "oklch(0.86 0.1245 266.61)",
+          "oklch(0.95 0.0445 266.61)"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#030611",
+        "tonalRamp": [
+          "oklch(0.15 0.0103 265.43)",
+          "oklch(0.26 0.0179 265.43)",
+          "oklch(0.38 0.0262 265.43)",
+          "oklch(0.50 0.0275 265.43)",
+          "oklch(0.62 0.0275 265.43)",
+          "oklch(0.74 0.0275 265.43)",
+          "oklch(0.86 0.0154 265.43)",
+          "oklch(0.95 0.0055 265.43)"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "#0b1224",
+        "tonalRamp": [
+          "oklch(0.15 0.0144 266.64)",
+          "oklch(0.26 0.0250 266.64)",
+          "oklch(0.38 0.0365 266.64)",
+          "oklch(0.50 0.0385 266.64)",
+          "oklch(0.62 0.0385 266.64)",
+          "oklch(0.74 0.0385 266.64)",
+          "oklch(0.86 0.0215 266.64)",
+          "oklch(0.95 0.0077 266.64)"
+        ]
+      },
+      "secondary-surface": {
+        "role": "neutral",
+        "displayName": "Secondary Surface",
+        "canonical": "#0c1630",
+        "tonalRamp": [
+          "oklch(0.15 0.0201 266.05)",
+          "oklch(0.26 0.0349 266.05)",
+          "oklch(0.38 0.0510 266.05)",
+          "oklch(0.50 0.0536 266.05)",
+          "oklch(0.62 0.0536 266.05)",
+          "oklch(0.74 0.0536 266.05)",
+          "oklch(0.86 0.0300 266.05)",
+          "oklch(0.95 0.0107 266.05)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f3f6ff",
+        "tonalRamp": [
+          "oklch(0.15 0.0047 271.29)",
+          "oklch(0.26 0.0081 271.29)",
+          "oklch(0.38 0.0118 271.29)",
+          "oklch(0.50 0.0124 271.29)",
+          "oklch(0.62 0.0124 271.29)",
+          "oklch(0.74 0.0124 271.29)",
+          "oklch(0.86 0.0070 271.29)",
+          "oklch(0.95 0.0025 271.29)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#acb9d7",
+        "tonalRamp": [
+          "oklch(0.15 0.0169 266.81)",
+          "oklch(0.26 0.0293 266.81)",
+          "oklch(0.38 0.0429 266.81)",
+          "oklch(0.50 0.0451 266.81)",
+          "oklch(0.62 0.0451 266.81)",
+          "oklch(0.74 0.0451 266.81)",
+          "oklch(0.86 0.0253 266.81)",
+          "oklch(0.95 0.0090 266.81)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#7584a333",
+        "tonalRamp": [
+          "oklch(0.15 0.0189 264.69)",
+          "oklch(0.26 0.0328 264.69)",
+          "oklch(0.38 0.0479 264.69)",
+          "oklch(0.50 0.0504 264.69)",
+          "oklch(0.62 0.0504 264.69)",
+          "oklch(0.74 0.0504 264.69)",
+          "oklch(0.86 0.0282 264.69)",
+          "oklch(0.95 0.0101 264.69)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#7388b44d",
+        "tonalRamp": [
+          "oklch(0.15 0.0267 264.66)",
+          "oklch(0.26 0.0462 264.66)",
+          "oklch(0.38 0.0675 264.66)",
+          "oklch(0.50 0.0711 264.66)",
+          "oklch(0.62 0.0711 264.66)",
+          "oklch(0.74 0.0711 264.66)",
+          "oklch(0.86 0.0398 264.66)",
+          "oklch(0.95 0.0142 264.66)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "canonical": "#8eaeff",
+        "tonalRamp": [
+          "oklch(0.15 0.0459 267.05)",
+          "oklch(0.26 0.0795 267.05)",
+          "oklch(0.38 0.1162 267.05)",
+          "oklch(0.50 0.1223 267.05)",
+          "oklch(0.62 0.1223 267.05)",
+          "oklch(0.74 0.1223 267.05)",
+          "oklch(0.86 0.0685 267.05)",
+          "oklch(0.95 0.0245 267.05)"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "canonical": "#ffbfb6",
+        "tonalRamp": [
+          "oklch(0.15 0.0283 27.81)",
+          "oklch(0.26 0.0490 27.81)",
+          "oklch(0.38 0.0716 27.81)",
+          "oklch(0.50 0.0753 27.81)",
+          "oklch(0.62 0.0753 27.81)",
+          "oklch(0.74 0.0753 27.81)",
+          "oklch(0.86 0.0422 27.81)",
+          "oklch(0.95 0.0151 27.81)"
+        ]
+      },
+      "error-line": {
+        "role": "neutral",
+        "displayName": "Error Line",
+        "canonical": "#ef9c97",
+        "tonalRamp": [
+          "oklch(0.15 0.0376 23.41)",
+          "oklch(0.26 0.0652 23.41)",
+          "oklch(0.38 0.0953 23.41)",
+          "oklch(0.50 0.1003 23.41)",
+          "oklch(0.62 0.1003 23.41)",
+          "oklch(0.74 0.1003 23.41)",
+          "oklch(0.86 0.0562 23.41)",
+          "oklch(0.95 0.0201 23.41)"
+        ]
+      },
+      "vehicle-state-surface": {
+        "role": "neutral",
+        "displayName": "Vehicle State Surface",
+        "canonical": "#1825488c",
+        "tonalRamp": [
+          "oklch(0.15 0.0253 266.64)",
+          "oklch(0.26 0.0438 266.64)",
+          "oklch(0.38 0.0640 266.64)",
+          "oklch(0.50 0.0673 266.64)",
+          "oklch(0.62 0.0673 266.64)",
+          "oklch(0.74 0.0673 266.64)",
+          "oklch(0.86 0.0377 266.64)",
+          "oklch(0.95 0.0135 266.64)"
+        ]
+      },
+      "vehicle-state-line": {
+        "role": "neutral",
+        "displayName": "Vehicle State Line",
+        "canonical": "#7895d442",
+        "tonalRamp": [
+          "oklch(0.15 0.0373 264.92)",
+          "oklch(0.26 0.0647 264.92)",
+          "oklch(0.38 0.0946 264.92)",
+          "oklch(0.50 0.0996 264.92)",
+          "oklch(0.62 0.0996 264.92)",
+          "oklch(0.74 0.0996 264.92)",
+          "oklch(0.86 0.0558 264.92)",
+          "oklch(0.95 0.0199 264.92)"
+        ]
+      },
+      "vehicle-state-ink": {
+        "role": "neutral",
+        "displayName": "Vehicle State Ink",
+        "canonical": "#dce6ff",
+        "tonalRamp": [
+          "oklch(0.15 0.0134 268.29)",
+          "oklch(0.26 0.0232 268.29)",
+          "oklch(0.38 0.0339 268.29)",
+          "oklch(0.50 0.0357 268.29)",
+          "oklch(0.62 0.0357 268.29)",
+          "oklch(0.74 0.0357 268.29)",
+          "oklch(0.86 0.0200 268.29)",
+          "oklch(0.95 0.0071 268.29)"
+        ]
+      },
+      "admin-message": {
+        "role": "neutral",
+        "displayName": "Admin Message",
+        "canonical": "#131e36",
+        "tonalRamp": [
+          "oklch(0.15 0.0183 264.38)",
+          "oklch(0.26 0.0318 264.38)",
+          "oklch(0.38 0.0465 264.38)",
+          "oklch(0.50 0.0489 264.38)",
+          "oklch(0.62 0.0489 264.38)",
+          "oklch(0.74 0.0489 264.38)",
+          "oklch(0.86 0.0274 264.38)",
+          "oklch(0.95 0.0098 264.38)"
+        ]
+      },
+      "customer-message": {
+        "role": "neutral",
+        "displayName": "Customer Message",
+        "canonical": "#183eaa",
+        "tonalRamp": [
+          "oklch(0.15 0.0668 264.60)",
+          "oklch(0.26 0.1157 264.60)",
+          "oklch(0.38 0.1692 264.60)",
+          "oklch(0.50 0.1781 264.60)",
+          "oklch(0.62 0.1781 264.60)",
+          "oklch(0.74 0.1781 264.60)",
+          "oklch(0.86 0.0997 264.60)",
+          "oklch(0.95 0.0356 264.60)"
+        ]
+      },
+      "build-surface": {
+        "role": "neutral",
+        "displayName": "Build Surface",
+        "canonical": "#0a1020",
+        "tonalRamp": [
+          "oklch(0.15 0.0130 267.28)",
+          "oklch(0.26 0.0225 267.28)",
+          "oklch(0.38 0.0328 267.28)",
+          "oklch(0.50 0.0346 267.28)",
+          "oklch(0.62 0.0346 267.28)",
+          "oklch(0.74 0.0346 267.28)",
+          "oklch(0.86 0.0194 267.28)",
+          "oklch(0.95 0.0069 267.28)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Section display",
+        "purpose": "Account section heading; mobile override is 37px."
+      },
+      "vehicle-title": {
+        "displayName": "Vehicle identity",
+        "purpose": "Previewed NVX name; 42px on mobile."
+      },
+      "title": {
+        "displayName": "Work introduction",
+        "purpose": "Profile introduction, reducing to 20px on mobile."
+      },
+      "body": {
+        "displayName": "Task body",
+        "purpose": "Desktop conversation text; context-specific overrides remain in CSS."
+      },
+      "input": {
+        "displayName": "Profile input",
+        "purpose": "Editable demo fields and mobile composer."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Visible ordinary field labels."
+      },
+      "action": {
+        "displayName": "Action label",
+        "purpose": "Desktop primary and secondary buttons."
+      },
+      "workspace-order-name": {
+        "displayName": "Order identity in compact workspace",
+        "purpose": "15px, weight 500 in account-motion.css; mobile retains 14px."
+      },
+      "workspace-compact-status": {
+        "displayName": "Compact receipt status",
+        "purpose": "10px receipt status in account-motion.css; local metadata role, not a general body-text minimum."
+      },
+      "workspace-receipt-title": {
+        "displayName": "Workspace receipt title",
+        "purpose": "29px at desktop task width, not a global heading change."
+      },
+      "workspace-conversation-heading": {
+        "displayName": "Workspace conversation heading",
+        "purpose": "18px chat heading in the compact working stage."
+      },
+      "workspace-receipt-title-mobile": {
+        "displayName": "Mobile receipt title",
+        "purpose": "27px mobile receipt heading, preserving readable line balance."
+      }
+    },
+    "shadows": [
+      {
+        "name": "primary-action",
+        "value": "0 7px 20px #0004",
+        "purpose": "Soft primary-action separation."
+      },
+      {
+        "name": "saved-builds-open",
+        "value": "0 12px 35px #0007",
+        "purpose": "Expanded Saved builds disclosure."
+      },
+      {
+        "name": "demo-controls",
+        "value": "0 16px 50px #0008",
+        "purpose": "Demo-state control popover only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "border-color .15s, background-color .15s, color .15s, opacity .15s",
+        "purpose": "Default button/input/textarea state transitions."
+      },
+      {
+        "name": "vehicle-composition",
+        "value": "GSAP progress 0→1; open base .64s / close base .54s power2.out; interrupted duration = base * max(.35,sqrt(remaining distance)); negligible distance 0s",
+        "purpose": "Single outer-composition owner retargets from current progress without reverting. Desktop target xPercent24/yPercent−2/scale.62/opacity1; mobile xPercent24/y−155px/scale.42/opacity0. CSS composition transition is disabled."
+      },
+      {
+        "name": "work-entry",
+        "value": "Garage↔work:140ms power2.in outgoing fully clears, then300ms power3.out task entry or260ms Garage return; work→work:90ms outgoing then220ms incoming,310ms total",
+        "purpose": "Single content paint owner; pending target remains hidden until outgoing clears. Content handoff overlaps the unchanged640ms/540ms vehicle travel. Latest intent retargets from the currently painted owner; stale callbacks cannot expose abandoned pending views. No form scaling or blur; closing/pending views inert and aria-hidden."
+      },
+      {
+        "name": "field-drift",
+        "value": "24s ease-in-out infinite alternate; secondary field 31s alternate-reverse",
+        "purpose": "Garage radial fields; paused while working, typing, hidden or Still is selected."
+      },
+      {
+        "name": "pointer-field-settle",
+        "value": "transform 1.4s cubic-bezier(.16,1,.3,1), opacity .7s",
+        "purpose": "CSS ambient-field pointer response and quiet state."
+      },
+      {
+        "name": "reused-camera-fit",
+        "value": "320ms ordinary fit /160ms ambient settle; exact same-asset Garage snapshot restore bypasses fitting",
+        "purpose": "Isolated VehicleScene.jsx owns camera; workMode parks it. Capture once on Garage exit and restore actual position/target/quaternion/up/zoom/FOV/Inspect/control limits on return. Wrong/replaced asset snapshots rejected; overview held until viewer action."
+      },
+      {
+        "name": "reused-asset-fade",
+        "value": ".52s power2.out; switch .2s power1.inOut out then .48s power2.out in",
+        "purpose": "Existing scoped GSAP asset fades, omitted for reduced motion."
+      },
+      {
+        "name": "order-list-detail",
+        "value": "100ms power2.in outgoing fully clears, then220ms power3.out incoming;320ms total; x18→0 detail or x−10→0 list; row-linked title y offset clamped±60px uses same220ms",
+        "purpose": "Coherent list/detail content handoff with one visible owner. Selected row and receipt heading retain their relationship. Back preserves list scroll and returns focus to its row; Close returns to Garage."
+      },
+      {
+        "name": "demo-controls-popup",
+        "value": "200ms power3.out enter y−8→0;140ms power2.in exit y0→−6",
+        "purpose": "Real popover has scoped presence/epochs, Escape and focus return; no universal zoom on task views."
+      },
+      {
+        "name": "motion-reduction",
+        "value": "Large scene/content/detail/popover motion duration0; state feedback remains",
+        "purpose": "System reduced motion removes large travel; one Canvas and native scroll remain. Mobile task mode keeps its Canvas mounted but opacity0/inert."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "max-width: 760px"
+      },
+      {
+        "name": "intermediate-desktop",
+        "value": "min-width: 761px and max-width: 1000px"
+      },
+      {
+        "name": "short-desktop",
+        "value": "max-height: 780px and min-width: 761px"
+      },
+      {
+        "name": "wide-desktop",
+        "value": "min-width: 1700px"
+      },
+      {
+        "name": "task-intermediate-desktop",
+        "value": "min-width: 761px and max-width: 1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Local save, vehicle and test-message actions; sample UI only.",
+      "html": "<button class=\"ds-primary\" type=\"button\">Save changes</button>",
+      "css": ".ds-primary{font-family:'Manrope','Segoe UI',Arial,sans-serif;border-radius:8px;border:0;min-height:44px;cursor:pointer;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;padding:12px 18px;font-size:13px;font-weight:550;line-height:1.4;background:#2457ff;color:white;box-shadow:0 7px 20px #0004}.ds-primary:hover{background:#416dff}.ds-primary:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}.ds-primary:disabled{opacity:.43;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Reversible companion actions, including Cancel changes.",
+      "html": "<button class=\"ds-secondary\" type=\"button\">Cancel changes</button>",
+      "css": ".ds-secondary{font-family:'Manrope','Segoe UI',Arial,sans-serif;border-radius:8px;border:0;min-height:44px;cursor:pointer;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;padding:12px 18px;font-size:13px;font-weight:550;line-height:1.4;background:#0c1630;border:1px solid #7584a344;color:#e2eaff}.ds-secondary:hover{background:#192846}.ds-secondary:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}.ds-secondary:disabled{opacity:.43;cursor:not-allowed}"
+    },
+    {
+      "name": "Text action",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Underlined text actions used for Back and preview links.",
+      "html": "<button class=\"ds-text\" type=\"button\">Back to orders</button>",
+      "css": ".ds-text{font-family:'Manrope','Segoe UI',Arial,sans-serif;border-radius:8px;border:0;min-height:44px;cursor:pointer;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;background:transparent;padding:6px 0;color:#c8d7ff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;font-size:13px}.ds-text:hover{color:white}.ds-text:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}"
+    },
+    {
+      "name": "Profile field",
+      "kind": "input",
+      "refersTo": "input-profile",
+      "description": "Visible label, source field surface and explicit error state.",
+      "html": "<label class=\"ds-field\" for=\"ds-name\">Name<input id=\"ds-name\" type=\"text\" value=\"Demo Rider\"/></label>",
+      "css": ".ds-field{font-family:'Manrope','Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#d7e2fc;line-height:1.5}.ds-field input{font-family:'Manrope','Segoe UI',Arial,sans-serif;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;background:#0b1224;border:1px solid #7388b44d;color:white;padding:14px 16px;min-height:50px;width:100%;font-size:16px;line-height:1.4;border-radius:8px;caret-color:#83aaff}.ds-field input:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}.ds-field input[aria-invalid=\"true\"]{border-color:#ef9c97}.ds-field input:disabled{opacity:.43}"
+    },
+    {
+      "name": "Account navigation",
+      "kind": "nav",
+      "refersTo": "navigation-item",
+      "description": "Four written section labels respond immediately. A single painted content owner clears before revealing the latest pending view; closing/pending content is inert and aria-hidden.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Account sections\"><button aria-current=\"page\">Garage</button><button>Profile</button><button>Orders</button><button>Messages</button></nav>",
+      "css": ".ds-nav{display:flex;gap:34px;width:max-content}.ds-nav button{font-family:'Manrope','Segoe UI',Arial,sans-serif;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;background:none;border:0;padding:8px 0 12px;min-width:54px;min-height:44px;font-size:15px;color:#acb9d7;position:relative;border-radius:0;cursor:pointer}.ds-nav button[aria-current]{color:white}.ds-nav button[aria-current]:after{content:\"\";position:absolute;bottom:0;height:2px;background:#2457ff;left:0;right:0}.ds-nav button:hover{color:white}.ds-nav button:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}@media(max-width:760px){.ds-nav{gap:0;justify-content:space-between;width:100%}.ds-nav button{font-size:14px;min-height:48px;padding-bottom:11px}}"
+    },
+    {
+      "name": "Vehicle state labels",
+      "kind": "chip",
+      "refersTo": "chip-vehicle-state",
+      "description": "Written saved/default state; supplementary to separate actions.",
+      "html": "<div class=\"ds-state\"><span>Saved in your garage</span><span>Default</span></div>",
+      "css": ".ds-state{display:flex;gap:8px;flex-wrap:wrap}.ds-state span{font-family:'Manrope','Segoe UI',Arial,sans-serif;font-size:12px;line-height:1.5;background:#1825488c;border:1px solid #7895d442;padding:4px 9px;border-radius:5px;color:#dce6ff}"
+    },
+    {
+      "name": "Vehicle chooser",
+      "kind": "custom",
+      "refersTo": "vehicle-chooser",
+      "description": "Version-specific selection with written asset/default status. Mobile follows the dynamic model-tools height with a 14px gap; Inspect pushes later controls down.",
+      "html": "<div class=\"ds-chooser\" role=\"group\" aria-label=\"Choose a vehicle to preview\"><button aria-pressed=\"false\"><span>NVX V1</span><small>No 3D asset</small></button><button aria-pressed=\"false\"><span>NVX V2</span><small>Saved</small></button><button aria-pressed=\"true\"><span>NVX V3</span><small>Default</small></button></div>",
+      "css": ".ds-chooser{display:flex;gap:10px}.ds-chooser button{font-family:'Manrope','Segoe UI',Arial,sans-serif;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;background:transparent;color:#f3f6ff;border:1px solid #7895d433;border-radius:8px;display:flex;flex-direction:column;align-items:flex-start;padding:11px 16px;min-width:100px;min-height:65px;cursor:pointer}.ds-chooser button[aria-pressed=\"true\"]{background:#1737a449;border-color:#537fff}.ds-chooser button:hover{background:#14264f}.ds-chooser button:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}.ds-chooser span{font-size:14px;font-weight:550}.ds-chooser small{font-size:10px;color:#acb9d7;margin-top:4px}@media(max-width:760px){.ds-chooser{position:relative;bottom:auto;top:auto;padding-top:0;order:2;margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ds-chooser button{min-width:0;padding:10px 12px;min-height:62px}.ds-chooser span{font-size:13px}.ds-chooser small{font-size:9px}}"
+    },
+    {
+      "name": "Order ledger row",
+      "kind": "custom",
+      "refersTo": "order-row",
+      "description": "Flat compact sample order; selected row anchors the receipt heading. List/detail handoff is100ms out+220ms in,320ms total; Back retains scroll/focus, distinct from Close to Garage.",
+      "html": "<button class=\"ds-order\"><span class=\"ds-order-identity\"><strong>Ohlins TTX</strong><small>NVX V3 · der-0024</small></span><span class=\"ds-order-date\">3 Dec 2026</span><span class=\"ds-order-total\">50.000.000 ₫<small>Demo confirmed</small></span><span class=\"ds-order-open\">View</span></button>",
+      "css": ".ds-order{font-family:'Manrope','Segoe UI',Arial,sans-serif;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;display:grid;grid-template-columns:minmax(150px,1fr) 105px 140px 30px;gap:14px;align-items:center;width:100%;background:transparent;color:#f3f6ff;border:0;border-radius:0;border-top:1px solid #7584a333;padding:19px 2px;text-align:left;cursor:pointer}.ds-order:hover{background:#15265770}.ds-order:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}.ds-order-identity strong{display:block;font-size:15px;font-weight:500}.ds-order-identity small{display:block;font-size:11px;color:#acb9d7;margin-top:5px}.ds-order-date{font-size:12px;color:#b4c3e2}.ds-order-total{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}.ds-order-total small{display:block;color:#aabbdd;font-size:10px;margin-top:5px}.ds-order-open{font-size:11px;color:#b8ccff;text-align:right}@media(max-width:760px){.ds-order{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:18px 1px}.ds-order-date,.ds-order-open{display:none}.ds-order-identity strong{font-size:14px}.ds-order-total{font-size:13px}}@media(min-width:761px) and (max-width:1100px){.ds-order-date{display:none}.ds-order{grid-template-columns:minmax(0,1fr) 130px 26px}.ds-order-open{display:block}}"
+    },
+    {
+      "name": "Saved builds disclosure",
+      "kind": "card",
+      "refersTo": "card-saved-builds",
+      "description": "Sample configurations inside an expanded disclosure, not a dashboard card.",
+      "html": "<details class=\"ds-builds\" open><summary>Saved builds <span>2</span></summary><div><span>Daily NVX<small>NVX V2</small></span><button>Preview vehicle</button></div><p>Sample configurations. Editing a build is outside this Account layout preview.</p></details>",
+      "css": ".ds-builds{font-family:'Manrope','Segoe UI',Arial,sans-serif;font-size:12px;line-height:1.5;color:#f3f6ff;background:#0a1020;padding:16px;border:1px solid #7584a333;border-radius:10px;box-shadow:0 12px 35px #0007;max-width:350px}.ds-builds summary{cursor:pointer;padding:8px 0;list-style-position:inside;color:#c6d5f7}.ds-builds summary span{margin-left:6px;color:#91a9d9}.ds-builds summary:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}.ds-builds>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #7584a333}.ds-builds small{display:block;color:#acb9d7;font-size:11px}.ds-builds p{color:#acb9d7;font-size:11px;margin-top:10px}.ds-builds button{font-family:'Manrope','Segoe UI',Arial,sans-serif;transition:border-color .15s,background-color .15s,color .15s,opacity .15s;border:0;border-radius:8px;min-height:44px;background:transparent;padding:6px 0;color:#c8d7ff;text-decoration:underline;text-underline-offset:5px;font-size:11px;white-space:nowrap;cursor:pointer}.ds-builds button:hover{color:white}.ds-builds button:focus-visible{outline:2px solid #8eaeff;outline-offset:4px;}"
+    },
+    {
+      "name": "Conversation messages",
+      "kind": "custom",
+      "refersTo": "message-admin",
+      "description": "Sender-labelled local sample conversation with asymmetric bubbles.",
+      "html": "<div class=\"ds-chat\"><article class=\"ds-message\"><span>DTH admin</span><p>Your saved builds keep the vehicle and selected parts together.</p><small>3 Dec 2026</small></article><article class=\"ds-message ds-customer\"><span>You</span><p>Thanks. This is a local test message.</p><small>3 Dec 2026</small></article></div>",
+      "css": ".ds-chat{display:flex;flex-direction:column;gap:22px}.ds-message{font-family:'Manrope','Segoe UI',Arial,sans-serif;align-self:flex-start;max-width:82%;line-height:1.5}.ds-message>span{color:#acb9d7;font-size:11px;display:block;margin-bottom:7px}.ds-message p{margin:0;padding:14px 17px;background:#131e36;color:#f3f6ff;border-radius:2px 12px 12px;font-size:14px;overflow-wrap:anywhere}.ds-message small{display:block;margin-top:6px;color:#9caccc;font-size:10px}.ds-customer{align-self:flex-end}.ds-customer p{background:#183eaa;border-radius:12px 2px 12px 12px}.ds-customer>span,.ds-customer small{text-align:right}@media(max-width:760px){.ds-message{max-width:88%}.ds-message p{font-size:13px;padding:12px 14px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Private Garage",
+    "overview": "**Status:unapproved interactive proposal, pending user review.** This file describes the implemented demo in this directory. Direction A was selected for an isolated build; neither this document nor that selection approves integration into `/account`, publication, a commit, or a deployment. The live Account design remains unapproved.\n\nThe built world uses near-black navy, Hyper Blue and cool white. Open space gives the original NVX visual weight, while one labelled navigation and one principal work stage make Profile, Orders and Messages usable. The vehicle sits off-centre in Garage and moves into a substantial secondary position on the right for desktop data tasks. Mobile gives tasks the full width and fades the same mounted Canvas out of view. This arrangement is specific to the Account A proposal, not a system rule for every DTH page.\n\nThe source of truth is `account-a.css`, the scoped motion overrides in `account-motion.css`, `AccountA.jsx` and `useAccountMotion.js`, with the chosen direction in `BRIEF.md` and product boundaries in `../../frontend/PRODUCT.md`. `VehicleScene.jsx` owns the isolated R3F scene/camera lifecycle. State is explicitly fixture state, saved only under the demo's browser-storage namespace. Profile fields and sample messages do not establish production API capabilities. Payments are read-only sample facts derived from fixture orders.",
+    "keyCharacteristics": [
+      "Near-black surrounds, one vivid blue action color, restrained separators.",
+      "Labelled Garage / Profile / Orders / Messages navigation and one main work stage.",
+      "One persistent R3F Canvas using existing original NVX assets.",
+      "Readable task surfaces, explicit fixture disclosure, reversible demo actions.",
+      "Continuous vehicle retreat/return with reduced-motion and input gates."
+    ],
+    "rules": [
+      {
+        "name": "The Explicit State Rule",
+        "body": "Preview, saved vehicle and default vehicle keep separate labels and actions. Color never collapses them into one state.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Work Stage Rule",
+        "body": "The four navigation labels switch one principal workspace. Data tasks use its main width; they do not all open the same right-side drawer.",
+        "section": "layout"
+      },
+      {
+        "name": "The Mobile Tools Flow Rule",
+        "body": "Garage model tools remain in the mobile content flow. Explore and expanded Inspect share a `14px` gap before the chooser; additional controls push later content down.",
+        "section": "layout"
+      },
+      {
+        "name": "The Camera Return Rule",
+        "body": "Capture exact actual Garage camera only when leaving Garage; work tabs never overwrite it. workMode freezes camera ownership. Restore same-asset view including manual Inspect state rather than refitting.",
+        "section": "layout"
+      },
+      {
+        "name": "The Latest Intent Rule",
+        "body": "One GSAP outer progress retargets from its current value. One content owner clears before the latest pending target is revealed; stale callbacks are invalidated. Navigation is not timeout-locked, and closing/pending views lose keyboard interaction.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** keep this proposed system confined to the isolated Account A demo until explicit design approval and an integration request.",
+      "**Do** use one labelled Account navigation and one principal work stage in this proposal.",
+      "**Do** keep preview, saved vehicle, default vehicle and shopping context distinct.",
+      "**Do** retain the original per-version NVX assets, one Canvas, clear missing/error states and reduced-motion/input gates.",
+      "**Do** disclose browser-local fixture saves, sample orders/payments and test messages at their points of use.",
+      "**Do** preserve visible focus, written control labels, native scrolling and recoverable drafts."
+    ],
+    "donts": [
+      "**Don't** copy these proposal tokens into production Account or infer integration, commit, publication or deployment approval.",
+      "**Don't** substitute V2/V3 for missing V1, change original GLB materials/geometry, or fabricate physical fitting.",
+      "**Don't** turn sample profile editing, simulated payment facts or local chat into claims about live APIs.",
+      "**Don't** replace this chosen composition with a statistics-card dashboard or repeated centred-vehicle/right-panel treatment.",
+      "**Don't** add decorative directional-arrow icons or effects that obstruct Account tasks.",
+      "**Don't** treat QA screenshots, source assertions or build success as physical-device, FPS or production-runtime certification."
+    ]
+  }
+}

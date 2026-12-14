@@ -3,15 +3,12 @@ import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { DB_NAME, validateAtlasUri } from './atlas-catalog-sync.mjs';
+import { withMongoClient } from './lib/probe-mongo.mjs';
 
 async function main() {
-  const [{ mongoUri }, { default: mongoose }] = await Promise.all([
-    import('../backend/commerce/config.mjs'), import('mongoose'),
-  ]);
+  const { mongoUri } = await import('../backend/commerce/config.mjs');
   validateAtlasUri(mongoUri);
-  const client = new mongoose.mongo.MongoClient(mongoUri, { serverSelectionTimeoutMS: 12000 });
-  try {
-    await client.connect();
+  await withMongoClient(mongoUri, async client => {
     const database = client.db(DB_NAME);
     await database.command({ ping: 1 });
     const products = await database.collection('store_products').countDocuments({});
@@ -32,7 +29,7 @@ async function main() {
         console.log(`GLB on this computer: ${asset.isFile() ? 'FOUND' : 'NOT A FILE'} (${asset.size} bytes).`);
       } catch { console.log('GLB on this computer: NOT FOUND. Pull code and git lfs pull for assets.'); }
     } else console.log('Ohlins modelUrl missing or not an expected local GLB path.');
-  } finally { await client.close().catch(() => {}); }
+  });
 }
 
 main().catch(error => {

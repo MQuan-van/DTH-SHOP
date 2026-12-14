@@ -1,5 +1,7 @@
 # Lộ trình đề xuất — từ baseline độc lập đến FYP
 
+**Phạm vi hiện hành 08/12/2026:** ưu tiên chức năng và dữ liệu trên desktop/laptop; mobile ngoài phạm vi, nâng cấp hiệu ứng 3D làm sau. Xem [bảng trạng thái chức năng](DTH_DESKTOP_FUNCTIONAL_READINESS_20261208.md) và [hướng dẫn demo ứng dụng chính](DTH_DESKTOP_DEMO_GUIDE_20261208.md). Nội dung bên dưới là roadmap baseline lịch sử, không phải lệnh tự seed/migrate, đổi branch, commit/push hay deploy trong working tree hiện tại. Các mục thẩm mỹ/lighting/tối ưu trình diễn không chặn mốc nghiệp vụ đã được người dùng chốt.
+
 ## Quyết định đã chốt
 
 Giữ repo cũ như nguồn tham chiếu. Repo mới và database mới độc lập. Stack: React + Vite + Three.js/React Three Fiber, Node.js + Express, MongoDB/Mongoose. Chỉ mock checkout; không real payment, AR, native app hoặc xác minh fitment bằng VIN/live manufacturer API.

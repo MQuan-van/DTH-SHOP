@@ -167,3 +167,11 @@
 .preview {border-radius:2px;}
 .root :is(button,a,input):focus-visible {outline:3px solid #287cff;outline-offset:4px;}
 .root :is(button,a) {touch-action:manipulation;}
+.paymentSummary{display:grid;gap:10px;margin:18px 0;font-size:13px;line-height:1.5}
+.paymentSummary>div{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.paymentSummary dt{opacity:.75;flex:0 0 34%}
+.paymentSummary dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
+.orderActions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.orderDelivery{padding:16px 0;border-top:1px solid #7584a333}
+.orderDelivery h3{font-size:16px;margin:0 0 10px}
+.orderDelivery p{font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}

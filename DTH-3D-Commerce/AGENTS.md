@@ -93,3 +93,11 @@ scripts or audits merely because the instruction file was read.
 - Hide only the site footer on Build. Keep build total and honest demo disclosure. Do not hide error toasts globally.
 - Report pure tests, installer tests, static layouts, JSX syntax, real React/GLB and production build separately.
 <!-- DTH-REFINEMENT232:END -->
+
+<!-- DTH-DEMO-APPROVAL:START -->
+## UI/UX design preview approval
+- For future DTH UI/UX upgrades, first build a runnable, interactive, isolated demo using the existing stack and local assets.
+- Keep the live routes, global CSS, authentication, API contracts and production data intact during design review. Use clearly identified fixture state in the demo.
+- Provide the demo URL, real desktop/mobile screenshots, tested interactions and integration file list before approval.
+- Integrate a redesigned surface into the live application only after the user explicitly approves the design and requests integration. Do not treat demo approval as approval to publish, commit or deploy.
+<!-- DTH-DEMO-APPROVAL:END -->

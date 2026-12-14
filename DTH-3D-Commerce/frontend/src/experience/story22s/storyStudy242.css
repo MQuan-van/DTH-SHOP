@@ -1,0 +1,43 @@
+.story-cinematic242 .s242-model-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  color: var(--p24-navy, #102735);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.story-cinematic242 .s242-model-preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  inline-size: min(82%, 30rem);
+  block-size: min(60%, 21rem);
+  margin: 0;
+}
+
+.story-cinematic242 .s242-model-preview img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.story-cinematic242 .s242-model-preview figcaption {
+  font-size: .8125rem;
+}
+
+.story-cinematic242 .s242-model-fallback p {
+  max-inline-size: 28ch;
+  font-size: .9375rem;
+}
+
+.story-cinematic242 .s242-model-fallback button {
+  min-block-size: 44px;
+}

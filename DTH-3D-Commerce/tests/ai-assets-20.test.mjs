@@ -90,6 +90,7 @@ test('scan photos, require explicit credit approval and generate via mocked mult
   assert.equal(studio.jobsList()[0].consumedCredits, 30);
   await assert.rejects(studio.publish(created.id, 'v3', false), /Confirm/);
   assert.deepEqual(studio.manifest(), {});
+  await studio.classifyAsset(created.id, 'vehicle', true);
   await studio.publish(created.id, 'v3', true);
   assert.match(studio.manifest()['yamaha-nvx-v3'].url, /^api\/shop\/ai-assets\/models\/v3\.glb\?rev=/);
   assert.equal(await studio.publishedFile('v3'), file);
@@ -101,6 +102,7 @@ test('job and published state survive a service restart', async t => {
   const single = await studio.createJob({ imageIds: [studio.images[0].id], confirmed: true });
   await until(() => studio.getJob(single.id).providerTaskId !== null);
   await studio.refreshJob(studio.getJob(single.id));
+  await studio.classifyAsset(single.id, 'vehicle', true);
   await studio.publish(single.id, 'v2', true);
   const restarted = new AIAssetService({ inbox: studio.inbox, output: studio.output, key: 'fake', fetchImpl: studio.fetch });
   await restarted.start(); t.after(() => restarted.close());

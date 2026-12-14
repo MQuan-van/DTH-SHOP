@@ -1,0 +1,706 @@
+{
+  "products": [
+    {
+      "id": "apex-wheels",
+      "accent": "#d7f55c",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "wheels",
+      "createdAt": "2026-10-24T12:34:26.257Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the spoke pattern, hub and rim profile in a real-time 3D view. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": true,
+      "finish": "Acid / Graphite",
+      "imageUrl": "/previews/dth-demo/apex-wheels.png",
+      "modelUrl": "/models/dth-demo/apex-wheels.glb",
+      "name": "Apex Alloy wheel",
+      "price": 3200000,
+      "slug": "apex-wheels",
+      "specs": {
+        "Collection": "Apex",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.257Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1"
+      ]
+    },
+    {
+      "id": "apex-brakes",
+      "accent": "#d7f55c",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "brakes",
+      "createdAt": "2026-10-24T12:34:26.267Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the disc and caliper layout from multiple viewpoints. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": true,
+      "finish": "Acid / Graphite",
+      "imageUrl": "/previews/dth-demo/apex-brakes.png",
+      "modelUrl": "/models/dth-demo/apex-brakes.glb",
+      "name": "Apex Brake set",
+      "price": 1500000,
+      "slug": "apex-brakes",
+      "specs": {
+        "Collection": "Apex",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.267Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1"
+      ]
+    },
+    {
+      "id": "apex-suspension",
+      "accent": "#d7f55c",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "suspension",
+      "createdAt": "2026-10-24T12:34:26.251Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the spring, damper body and reservoir geometry. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": true,
+      "finish": "Acid / Graphite",
+      "imageUrl": "/previews/dth-demo/apex-suspension.png",
+      "modelUrl": "/models/dth-demo/apex-suspension.glb",
+      "name": "Apex Coilover",
+      "price": 2800000,
+      "slug": "apex-suspension",
+      "specs": {
+        "Collection": "Apex",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.251Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1"
+      ]
+    },
+    {
+      "id": "apex-exhausts",
+      "accent": "#d7f55c",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "exhausts",
+      "createdAt": "2026-10-24T12:34:26.260Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the canister, mounting band and outlet from every angle. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": true,
+      "finish": "Acid / Graphite",
+      "imageUrl": "/previews/dth-demo/apex-exhausts.png",
+      "modelUrl": "/models/dth-demo/apex-exhausts.glb",
+      "name": "Apex Exhaust",
+      "price": 2400000,
+      "slug": "apex-exhausts",
+      "specs": {
+        "Collection": "Apex",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.260Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1"
+      ]
+    },
+    {
+      "id": "apex-mirrors",
+      "accent": "#d7f55c",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "mirrors",
+      "createdAt": "2026-10-24T12:34:26.264Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Examine the mirror pair, stem design and surface treatment. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": true,
+      "finish": "Acid / Graphite",
+      "imageUrl": "/previews/dth-demo/apex-mirrors.png",
+      "modelUrl": "/models/dth-demo/apex-mirrors.glb",
+      "name": "Apex Mirror set",
+      "price": 650000,
+      "slug": "apex-mirrors",
+      "specs": {
+        "Collection": "Apex",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.264Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1"
+      ]
+    },
+    {
+      "id": "ohlins",
+      "slug": "ohlins",
+      "name": "Ohlins TTX",
+      "category": "suspension",
+      "description": "AI-generated reference model. Confirm real specifications and compatibility before real sales.",
+      "price": 25000000,
+      "currency": "VND",
+      "finish": "Yellow - Black",
+      "accent": "#c29800",
+      "modelUrl": "/models/ai-products/0262d0bd-690d-439e-8132-8b07088abadb.glb",
+      "imageUrl": "/previews/ai-products/0262d0bd-690d-439e-8132-8b07088abadb.webp",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v3",
+        "yamaha-nvx-v2"
+      ],
+      "assetLicense": "Meshy AI generated illustration; internal job 0262d0bd-690d-439e-8132-8b07088abadb",
+      "featured": false,
+      "variantGroup": "",
+      "availabilityStatus": "preorder",
+      "stockQty": 2,
+      "leadTimeDays": 3,
+      "active": true,
+      "demoOnly": true,
+      "createdAt": "2026-10-31T16:04:49.007Z",
+      "updatedAt": "2026-10-31T16:04:49.007Z"
+    },
+    {
+      "id": "profender",
+      "slug": "profender",
+      "name": "Profender X-Series",
+      "category": "suspension",
+      "description": "AI-generated reference model. Confirm real specifications and compatibility before real sales.",
+      "price": 8500000,
+      "currency": "VND",
+      "finish": "Black",
+      "accent": "#000000",
+      "modelUrl": "/models/ai-products/757e9e8c-96bb-4f0e-b2bd-6e87956cb80c.glb",
+      "imageUrl": "/previews/ai-products/757e9e8c-96bb-4f0e-b2bd-6e87956cb80c.webp",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ],
+      "assetLicense": "Meshy AI generated illustration; internal job 757e9e8c-96bb-4f0e-b2bd-6e87956cb80c",
+      "featured": true,
+      "variantGroup": "",
+      "availabilityStatus": "in_stock",
+      "stockQty": 10,
+      "leadTimeDays": 7,
+      "active": true,
+      "demoOnly": true,
+      "createdAt": "2026-11-15T12:56:17.493Z",
+      "updatedAt": "2026-11-15T12:56:17.493Z"
+    },
+    {
+      "id": "studio-wheels",
+      "accent": "#c8bba5",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "wheels",
+      "createdAt": "2026-10-24T12:34:26.259Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the spoke pattern, hub and rim profile in a real-time 3D view. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Sand / Graphite",
+      "imageUrl": "/previews/dth-demo/studio-wheels.png",
+      "modelUrl": "/models/dth-demo/studio-wheels.glb",
+      "name": "Studio Alloy wheel",
+      "price": 3950000,
+      "slug": "studio-wheels",
+      "specs": {
+        "Collection": "Studio",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.259Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "studio-brakes",
+      "accent": "#c8bba5",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "brakes",
+      "createdAt": "2026-10-24T12:34:26.269Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the disc and caliper layout from multiple viewpoints. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Sand / Graphite",
+      "imageUrl": "/previews/dth-demo/studio-brakes.png",
+      "modelUrl": "/models/dth-demo/studio-brakes.glb",
+      "name": "Studio Brake set",
+      "price": 2250000,
+      "slug": "studio-brakes",
+      "specs": {
+        "Collection": "Studio",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.269Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "studio-suspension",
+      "accent": "#c8bba5",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "suspension",
+      "createdAt": "2026-10-24T12:34:26.256Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the spring, damper body and reservoir geometry. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Sand / Graphite",
+      "imageUrl": "/previews/dth-demo/studio-suspension.png",
+      "modelUrl": "/models/dth-demo/studio-suspension.glb",
+      "name": "Studio Coilover",
+      "price": 3550000,
+      "slug": "studio-suspension",
+      "specs": {
+        "Collection": "Studio",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.256Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "studio-exhausts",
+      "accent": "#c8bba5",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "exhausts",
+      "createdAt": "2026-10-24T12:34:26.263Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the canister, mounting band and outlet from every angle. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Sand / Graphite",
+      "imageUrl": "/previews/dth-demo/studio-exhausts.png",
+      "modelUrl": "/models/dth-demo/studio-exhausts.glb",
+      "name": "Studio Exhaust",
+      "price": 3150000,
+      "slug": "studio-exhausts",
+      "specs": {
+        "Collection": "Studio",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.263Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "studio-mirrors",
+      "accent": "#c8bba5",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "mirrors",
+      "createdAt": "2026-10-24T12:34:26.266Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Examine the mirror pair, stem design and surface treatment. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Sand / Graphite",
+      "imageUrl": "/previews/dth-demo/studio-mirrors.png",
+      "modelUrl": "/models/dth-demo/studio-mirrors.glb",
+      "name": "Studio Mirror set",
+      "price": 1400000,
+      "slug": "studio-mirrors",
+      "specs": {
+        "Collection": "Studio",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.266Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "touring-wheels",
+      "accent": "#7db0cb",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "wheels",
+      "createdAt": "2026-10-24T12:34:26.258Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the spoke pattern, hub and rim profile in a real-time 3D view. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ice / Titanium",
+      "imageUrl": "/previews/dth-demo/touring-wheels.png",
+      "modelUrl": "/models/dth-demo/touring-wheels.glb",
+      "name": "Touring Alloy wheel",
+      "price": 3700000,
+      "slug": "touring-wheels",
+      "specs": {
+        "Collection": "Touring",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.258Z",
+      "vehicleIds": [
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "touring-brakes",
+      "accent": "#7db0cb",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "brakes",
+      "createdAt": "2026-10-24T12:34:26.268Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the disc and caliper layout from multiple viewpoints. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ice / Titanium",
+      "imageUrl": "/previews/dth-demo/touring-brakes.png",
+      "modelUrl": "/models/dth-demo/touring-brakes.glb",
+      "name": "Touring Brake set",
+      "price": 2000000,
+      "slug": "touring-brakes",
+      "specs": {
+        "Collection": "Touring",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.268Z",
+      "vehicleIds": [
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "touring-suspension",
+      "accent": "#7db0cb",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "suspension",
+      "createdAt": "2026-10-24T12:34:26.255Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the spring, damper body and reservoir geometry. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ice / Titanium",
+      "imageUrl": "/previews/dth-demo/touring-suspension.png",
+      "modelUrl": "/models/dth-demo/touring-suspension.glb",
+      "name": "Touring Coilover",
+      "price": 3300000,
+      "slug": "touring-suspension",
+      "specs": {
+        "Collection": "Touring",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.255Z",
+      "vehicleIds": [
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "touring-exhausts",
+      "accent": "#7db0cb",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "exhausts",
+      "createdAt": "2026-10-24T12:34:26.262Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the canister, mounting band and outlet from every angle. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ice / Titanium",
+      "imageUrl": "/previews/dth-demo/touring-exhausts.png",
+      "modelUrl": "/models/dth-demo/touring-exhausts.glb",
+      "name": "Touring Exhaust",
+      "price": 2900000,
+      "slug": "touring-exhausts",
+      "specs": {
+        "Collection": "Touring",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.262Z",
+      "vehicleIds": [
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "touring-mirrors",
+      "accent": "#7db0cb",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "mirrors",
+      "createdAt": "2026-10-24T12:34:26.265Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Examine the mirror pair, stem design and surface treatment. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ice / Titanium",
+      "imageUrl": "/previews/dth-demo/touring-mirrors.png",
+      "modelUrl": "/models/dth-demo/touring-mirrors.glb",
+      "name": "Touring Mirror set",
+      "price": 1150000,
+      "slug": "touring-mirrors",
+      "specs": {
+        "Collection": "Touring",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.265Z",
+      "vehicleIds": [
+        "yamaha-nvx-v3"
+      ]
+    },
+    {
+      "id": "vector-wheels",
+      "accent": "#e87c46",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "wheels",
+      "createdAt": "2026-10-24T12:34:26.258Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the spoke pattern, hub and rim profile in a real-time 3D view. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ember / Alloy",
+      "imageUrl": "/previews/dth-demo/vector-wheels.png",
+      "modelUrl": "/models/dth-demo/vector-wheels.glb",
+      "name": "Vector Alloy wheel",
+      "price": 3450000,
+      "slug": "vector-wheels",
+      "specs": {
+        "Collection": "Vector",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.258Z",
+      "vehicleIds": [
+        "yamaha-nvx-v2"
+      ]
+    },
+    {
+      "id": "vector-brakes",
+      "accent": "#e87c46",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "brakes",
+      "createdAt": "2026-10-24T12:34:26.268Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Inspect the disc and caliper layout from multiple viewpoints. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ember / Alloy",
+      "imageUrl": "/previews/dth-demo/vector-brakes.png",
+      "modelUrl": "/models/dth-demo/vector-brakes.glb",
+      "name": "Vector Brake set",
+      "price": 1750000,
+      "slug": "vector-brakes",
+      "specs": {
+        "Collection": "Vector",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.268Z",
+      "vehicleIds": [
+        "yamaha-nvx-v2"
+      ]
+    },
+    {
+      "id": "vector-suspension",
+      "accent": "#e87c46",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "suspension",
+      "createdAt": "2026-10-24T12:34:26.254Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the spring, damper body and reservoir geometry. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ember / Alloy",
+      "imageUrl": "/previews/dth-demo/vector-suspension.png",
+      "modelUrl": "/models/dth-demo/vector-suspension.glb",
+      "name": "Vector Coilover",
+      "price": 3050000,
+      "slug": "vector-suspension",
+      "specs": {
+        "Collection": "Vector",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.254Z",
+      "vehicleIds": [
+        "yamaha-nvx-v2"
+      ]
+    },
+    {
+      "id": "vector-exhausts",
+      "accent": "#e87c46",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "exhausts",
+      "createdAt": "2026-10-24T12:34:26.261Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the canister, mounting band and outlet from every angle. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ember / Alloy",
+      "imageUrl": "/previews/dth-demo/vector-exhausts.png",
+      "modelUrl": "/models/dth-demo/vector-exhausts.glb",
+      "name": "Vector Exhaust",
+      "price": 2650000,
+      "slug": "vector-exhausts",
+      "specs": {
+        "Collection": "Vector",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.261Z",
+      "vehicleIds": [
+        "yamaha-nvx-v2"
+      ]
+    },
+    {
+      "id": "vector-mirrors",
+      "accent": "#e87c46",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "mirrors",
+      "createdAt": "2026-10-24T12:34:26.264Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Examine the mirror pair, stem design and surface treatment. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ember / Alloy",
+      "imageUrl": "/previews/dth-demo/vector-mirrors.png",
+      "modelUrl": "/models/dth-demo/vector-mirrors.glb",
+      "name": "Vector Mirror set",
+      "price": 900000,
+      "slug": "vector-mirrors",
+      "specs": {
+        "Collection": "Vector",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.264Z",
+      "vehicleIds": [
+        "yamaha-nvx-v2"
+      ]
+    },
+    {
+      "id": "x1r-gtr",
+      "slug": "x1r-gtr",
+      "name": "X1R GTR MONOSHOCK",
+      "category": "suspension",
+      "price": 3500000,
+      "currency": "VND",
+      "description": "New X1R Monoshock",
+      "finish": "Blue",
+      "accent": "#0095c2",
+      "modelUrl": "/models/ai-products/40762c2a-50bd-4514-a523-1ff523c9a9f0.glb",
+      "imageUrl": "/previews/ai-products/40762c2a-50bd-4514-a523-1ff523c9a9f0.webp",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v3",
+        "yamaha-nvx-v2"
+      ],
+      "assetLicense": "Meshy AI generated illustration; internal job 40762c2a-50bd-4514-a523-1ff523c9a9f0",
+      "featured": false,
+      "variantGroup": "",
+      "availabilityStatus": "in_stock",
+      "stockQty": 10,
+      "leadTimeDays": 0,
+      "active": true,
+      "demoOnly": true,
+      "createdAt": "2026-10-26T03:47:32.741Z",
+      "updatedAt": "2026-10-26T03:47:32.741Z"
+    },
+    {
+      "id": "x1r-red",
+      "slug": "x1r-red",
+      "name": "X1R-GT4",
+      "category": "suspension",
+      "price": 7000000,
+      "currency": "VND",
+      "description": "New X1R Suspension size 340mm\nCan be cut down to 285mm - 310mm",
+      "finish": "Red",
+      "accent": "#ca0202",
+      "modelUrl": "/models/ai-products/587efa2d-8287-4fa2-aba4-9f075c521277.glb",
+      "imageUrl": "/previews/ai-products/587efa2d-8287-4fa2-aba4-9f075c521277.webp",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ],
+      "assetLicense": "Meshy AI generated illustration; internal job 587efa2d-8287-4fa2-aba4-9f075c521277",
+      "featured": true,
+      "variantGroup": "",
+      "availabilityStatus": "preorder",
+      "stockQty": 1,
+      "leadTimeDays": 2,
+      "active": true,
+      "demoOnly": true,
+      "createdAt": "2026-10-24T17:04:38.866Z",
+      "updatedAt": "2026-10-24T17:04:38.866Z"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "yamaha-nvx-v1",
+      "demoOnly": true,
+      "make": "Yamaha",
+      "model": "NVX V1"
+    },
+    {
+      "id": "yamaha-nvx-v2",
+      "demoOnly": true,
+      "make": "Yamaha",
+      "model": "NVX V2"
+    },
+    {
+      "id": "yamaha-nvx-v3",
+      "demoOnly": true,
+      "make": "Yamaha",
+      "model": "NVX V3"
+    }
+  ]
+}

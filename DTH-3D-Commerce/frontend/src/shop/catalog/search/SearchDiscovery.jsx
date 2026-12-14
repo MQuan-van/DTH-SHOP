@@ -139,7 +139,7 @@ export default function SearchDiscovery({ products, vehicles, vehicleId, query, 
     <p id={helpId} className={styles.srOnly}>Type at least two characters for product suggestions. Current filters and selected demo vehicle still apply.</p>
     <span role="status" aria-live="polite" aria-atomic="true" className={styles.srOnly}>{announcement}</span>
     {expanded && <div className={styles.panel} data-search-panel style={{ '--panel-height': `${layout.height}px` }}>
-      <div className={styles.panelHeader}><span>FIND YOUR NEXT PART</span><span>{results.total} matches · current filters</span></div>
+      <div className={styles.panelHeader} data-search-heading><span>FIND YOUR NEXT PART</span><span>{results.total} matches · current filters</span></div>
       <div className={styles.panelBody}>
         <div className={styles.optionsColumn}>
           <ul ref={list} id={listId} role="listbox" aria-label="Suggested products" className={styles.options}>
@@ -153,29 +153,29 @@ export default function SearchDiscovery({ products, vehicles, vehicleId, query, 
                   onPointerEnter={event => { if (event.pointerType === 'mouse') choose(index); }} onPointerMove={tilt}
                   onPointerLeave={event => { event.currentTarget.style.removeProperty('--tilt-x'); event.currentTarget.style.removeProperty('--tilt-y'); }}
                   onClick={event => openProduct(product, event)}>
-                  <span className={styles.thumbnail} aria-hidden="true"><ProductImage product={product} eager className={styles.thumbnailImage} /></span>
+                  <span className={styles.thumbnail} data-search-thumbnail aria-hidden="true"><ProductImage product={product} eager className={styles.thumbnailImage} /></span>
                   <span className={styles.optionCopy}>
-                    <span className={styles.category}>{categoryLabel(product)}</span>
+                    <span className={styles.category} data-search-category>{categoryLabel(product)}</span>
                     <strong><Match term={results.term}>{product.name}</Match></strong>
-                    <span className={styles.fit} data-fit={fit.status}>{fit.label}</span>
+                    <span className={styles.fit} data-fit={fit.status} data-search-fit={fit.status}>{fit.label}</span>
                   </span>
-                  <span className={styles.optionEnd}><span>{formatMoney(product.price)}</span></span>
+                  <span className={styles.optionEnd} data-search-price><span>{formatMoney(product.price)}</span></span>
                 </a>
               </li>;
             })}
           </ul>
           {!results.items.length && <div className={styles.empty}><ShopIcon name="search" /><strong>No parts match “{results.term}”.</strong><p>Try another term or reset product filters. Your selected vehicle will be kept.</p><button type="button" onClick={() => { close(); onReset(); field.current?.focus(); }}>Reset product filters</button></div>}
         </div>
-        {preview && <aside className={styles.preview} aria-hidden="true">
+        {preview && <aside className={styles.preview} data-discovery-preview aria-hidden="true">
           <div className={styles.previewScene} key={preview.id}>
             <span className={styles.orbit} /><span className={styles.base} /><span className={styles.corner} />
             <ProductImage product={preview} eager className={styles.previewImage} />
           </div>
-          <span className={styles.category}>IMAGE STUDY / {String((selectedIndex < 0 ? 0 : selectedIndex) + 1).padStart(2, '0')}</span>
+          <span className={styles.category} data-search-category>IMAGE STUDY / {String((selectedIndex < 0 ? 0 : selectedIndex) + 1).padStart(2, '0')}</span>
           <strong>{preview.name}</strong><span>{preview.finish}</span>
         </aside>}
       </div>
-      <div className={styles.panelFooter}>
+      <div className={styles.panelFooter} data-search-footer>
         <span>↑ ↓ select · Enter open · Esc close</span>
         <button type="button" tabIndex={-1} onMouseDown={event => event.preventDefault()} onClick={submit}>View all {results.total} results</button>
       </div>

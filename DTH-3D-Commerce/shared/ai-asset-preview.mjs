@@ -1,0 +1,2 @@
+export const MAX_ADMIN_AI_PREVIEW_BYTES = 160 * 1024 * 1024;
+export const MAX_PRODUCT_GLB_BYTES = 64 * 1024 * 1024;

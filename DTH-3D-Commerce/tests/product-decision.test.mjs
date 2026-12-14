@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Sphere } from 'three';
-import { PRODUCT_VIEW, purchaseState, validatePurchase, validAccent, validModelUrl, validPrice, safeShopReturn, matchingPartsHref, productSpecs } from '../frontend/src/shop/product/productDecision.logic.mjs';
+import { PRODUCT_VIEW, purchaseState, validatePurchase, validAccent, validModelUrl, validPrice, safeShopReturn, matchingPartsHref, productSpecs, productAttribution, productReturn, productBuildHref } from '../frontend/src/shop/product/productDecision.logic.mjs';
 import { createInspection, frameDistance, sphereNormalization } from '../frontend/src/shop/product/inspection.logic.mjs';
 const catalog = JSON.parse(await readFile(new URL('../shared/catalog.json', import.meta.url), 'utf8'));
 const product = catalog.products.find(p => p.id === 'apex-suspension');
@@ -13,6 +13,15 @@ const make = patch => ({ product, products:catalog.products, vehicles, vehicleId
 const approx = (a,b,e=1e-7) => assert.ok(Math.abs(a-b)<e, `${a} != ${b}`);
 
 test('known compatible mapping enables buying without geometry data', () => assert.equal(purchaseState(product,vehicleId,vehicles,[]).canAdd,true));
+
+test('product attribution retains license clauses without exposing an internal generation job identifier', () => {
+  const job = '0262d0bd-690d-439e-8132-8b07088abadb';
+  assert.equal(productAttribution(`Meshy AI generated illustration; internal job ${job}`), 'Meshy AI generated illustration');
+  assert.equal(productAttribution(`CC BY 4.0; internal job ${job}; Author attribution required`), 'CC BY 4.0; Author attribution required');
+  assert.equal(productAttribution(`internal job ${job}; Copyright retained`), 'Copyright retained');
+  assert.equal(productAttribution('License and author attribution'), 'License and author attribution');
+  assert.equal(productAttribution(null), '');
+});
 test('unselected vehicle cannot add', () => assert.equal(purchaseState(product,'',vehicles,[]).match.status,'unselected'));
 test('missing vehicle remains unknown', () => assert.equal(purchaseState(product,'unknown-id',vehicles,[]).match.status,'unknown'));
 test('missing compatibility remains unknown, not incompatible', () => assert.equal(purchaseState({...product,vehicleIds:null},vehicleId,vehicles,[]).match.status,'unknown'));
@@ -33,6 +42,59 @@ test('valid purchase delegates total calculation to shared domain rules',()=>ass
 test('safe Shop return preserves filters and page',()=>assert.equal(safeShopReturn('/shop?q=apex&category=wheels&page=2'),'/shop?q=apex&category=wheels&page=2'));
 for(const path of ['https://evil.test/shop','//evil.test/shop','/shopper','/shop/../account','/shop\\evil','/shop\n',null,{}])test(`reject unsafe return route ${JSON.stringify(path)}`,()=>assert.equal(safeShopReturn(path),'/shop'));
 test('alternatives keeps all filters, removes page, forces match',()=>{const p=new URLSearchParams(matchingPartsHref('/shop?q=apex&max=9000000&category=wheels&sort=name&page=2&x=yes').split('?')[1]);assert.equal(p.get('fit'),'match');assert.equal(p.has('page'),false);assert.equal(p.get('q'),'apex');assert.equal(p.get('max'),'9000000');assert.equal(p.get('x'),'yes');assert.equal(p.get('category'),'wheels');});
+test('Product keeps safe Studio, Bag and Build origins without trusting external paths', () => {
+  assert.equal(productReturn({ fromStudio: true }).href, '/');
+  assert.equal(productReturn({ fromStudio: 'https://evil.test' }).href, '/shop');
+  assert.equal(productReturn({ fromBag: '/bag' }).href, '/bag');
+  assert.equal(productReturn({ fromBag: '//evil.test/bag' }).href, '/shop');
+  assert.equal(productReturn({ fromShop: '/shop?mode=build&category=suspension' }).label, 'Back to Build');
+  assert.deepEqual(productReturn({ fromShop: '/shop?q=ttx&category=suspension' }).state, { fromShop: '/shop?q=ttx&category=suspension' });
+});
+test('View build keeps the Build view while removing pending cloud adoption', () => {
+  assert.equal(productBuildHref('/shop?mode=build&category=brakes&savedBuild=prior'), '/shop?mode=build&category=brakes');
+  assert.equal(productBuildHref('/shop?q=ttx'), '/shop?mode=build');
+  assert.equal(productBuildHref('//evil.test/?mode=build'), '/shop?mode=build');
+  const params = new URLSearchParams(matchingPartsHref('/shop?mode=build&category=brakes&savedBuild=prior').split('?')[1]);
+  assert.equal(params.get('mode'), 'shop');
+  assert.equal(params.get('category'), 'brakes');
+  assert.equal(params.get('fit'), 'match');
+  assert.equal(params.has('savedBuild'), false);
+});
+
+test('an acknowledged product opens its exact Build category without stale browsing filters or cloud adoption', () => {
+  const source = '/shop?mode=build&category=brakes&q=brake&max=1&fit=miss&page=8&savedBuild=prior&savedBuild=other&layout=wide';
+  const params = new URLSearchParams(productBuildHref(source, product).split('?')[1]);
+  assert.equal(params.get('mode'), 'build');
+  assert.equal(params.get('category'), product.category);
+  assert.equal(params.get('spotlight'), product.id);
+  assert.equal(params.get('layout'), 'wide');
+  for (const key of ['q', 'max', 'fit', 'page', 'savedBuild']) assert.equal(params.has(key), false);
+  const fromShop = new URLSearchParams(productBuildHref('/shop?q=unrelated', product).split('?')[1]);
+  assert.equal(fromShop.get('mode'), 'build');
+  assert.equal(fromShop.get('spotlight'), product.id);
+});
+
+test('Build handoff uses the canonical category without rewriting a legacy product identity', () => {
+  const params = new URLSearchParams(productBuildHref('/shop', { id: 'vector-wheels', category: 'wheels' }).split('?')[1]);
+  assert.equal(params.get('category'), 'rims');
+  assert.equal(params.get('spotlight'), 'vector-wheels');
+});
+
+test('invalid product handoff cannot inject a target into an otherwise safe current-draft link', () => {
+  const source = '/shop?mode=build&category=brakes&savedBuild=prior';
+  const expected = productBuildHref(source);
+  for (const bad of [null, {}, { id: 'wrong/id', category: 'suspension' },
+    { id: 'x'.repeat(81), category: 'suspension' }, { id: 'valid-id', category: 'invented-slot' }]) {
+    assert.equal(productBuildHref(source, bad), expected);
+  }
+});
+test('an inactive in-stock SKU reports the catalog block, and stock exhausted by any vehicle remains a Bag block', () => {
+  const sku = { ...product, availabilityStatus: 'in_stock', stockQty: 2 };
+  assert.match(purchaseState({ ...sku, active: false }, vehicleId, vehicles, []).reason, /no longer available/);
+  const state = purchaseState(sku, vehicleId, vehicles, [{ productId: sku.id, vehicleId: mismatch, quantity: 2 }]);
+  assert.equal(state.canAdd, false);
+  assert.match(state.reason, /indicative stock/);
+});
 test('material swatch accepts only six-digit colors',()=>{assert.equal(validAccent('#12Ab56'),'#12Ab56');assert.equal(validAccent('url(https://evil.test)'),'#647888');});
 test('specs accept scalar values and do not render objects as text',()=>assert.deepEqual(productSpecs({Width:'demo',Count:2,Test:true,Nested:{}}),[['Width','demo'],['Count','2'],['Test','true']]));
 test('valid local GLB with bounded version supported',()=>{assert.equal(validModelUrl('/models/products/part.glb?v=rev-2'),true);assert.equal(validModelUrl('/models/../a.glb'),false);assert.equal(validModelUrl('https://example.test/a.glb'),false);assert.equal(validModelUrl('/models/a.glb?url=bad'),false);});

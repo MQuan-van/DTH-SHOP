@@ -4,8 +4,17 @@ import { createHash } from 'node:crypto';
 export const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 export const MAX_MODEL_BYTES = 128 * 1024 * 1024;
+export const MAX_SOURCE_MODEL_BYTES = 160 * 1024 * 1024;
+export { MAX_PRODUCT_GLB_BYTES } from '../../../shared/ai-asset-preview.mjs';
 export const VERSION_IDS = Object.freeze(['v1', 'v2', 'v3']);
 export const ACTIVE_STATUSES = new Set(['SUBMITTING', 'PENDING', 'IN_PROGRESS', 'QUEUED']);
+
+export const isAssetKind = kind => kind === 'part' || kind === 'vehicle';
+export function confirmedAssetKind(job) {
+  const confirmation = job.assetClassification;
+  return isAssetKind(confirmation?.kind) && typeof confirmation.confirmedAt === 'string' && Number.isFinite(Date.parse(confirmation.confirmedAt))
+    ? confirmation.kind : 'unclassified';
+}
 
 export function imageId(name, stat) {
   return createHash('sha256').update(`${name}\0${stat.size}\0${Math.trunc(stat.mtimeMs)}`).digest('hex').slice(0, 32);

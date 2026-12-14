@@ -1,0 +1,164 @@
+{
+  "source": "Read-only GET from current localhost API",
+  "capturedAt": "2026-12-02T16:27:15.932Z",
+  "products": [
+    {
+      "id": "ohlins",
+      "slug": "ohlins",
+      "name": "Ohlins TTX",
+      "category": "suspension",
+      "description": "AI-generated reference model. Confirm real specifications and compatibility before real sales.",
+      "price": 25000000,
+      "currency": "VND",
+      "finish": "Yellow - Black",
+      "accent": "#c29800",
+      "modelUrl": "/models/ai-products/0262d0bd-690d-439e-8132-8b07088abadb.glb",
+      "imageUrl": "/previews/ai-products/0262d0bd-690d-439e-8132-8b07088abadb.webp",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v3",
+        "yamaha-nvx-v2"
+      ],
+      "assetLicense": "Meshy AI generated illustration; internal job 0262d0bd-690d-439e-8132-8b07088abadb",
+      "featured": false,
+      "variantGroup": "",
+      "availabilityStatus": "preorder",
+      "stockQty": 2,
+      "leadTimeDays": 3,
+      "active": true,
+      "demoOnly": true,
+      "createdAt": "2026-10-31T16:04:49.007Z",
+      "updatedAt": "2026-10-31T16:04:49.007Z"
+    },
+    {
+      "id": "profender",
+      "slug": "profender",
+      "name": "Profender X-Series",
+      "category": "suspension",
+      "description": "AI-generated reference model. Confirm real specifications and compatibility before real sales.",
+      "price": 8500000,
+      "currency": "VND",
+      "finish": "Black",
+      "accent": "#000000",
+      "modelUrl": "/models/ai-products/757e9e8c-96bb-4f0e-b2bd-6e87956cb80c.glb",
+      "imageUrl": "/previews/ai-products/757e9e8c-96bb-4f0e-b2bd-6e87956cb80c.webp",
+      "vehicleIds": [
+        "yamaha-nvx-v1",
+        "yamaha-nvx-v2",
+        "yamaha-nvx-v3"
+      ],
+      "assetLicense": "Meshy AI generated illustration; internal job 757e9e8c-96bb-4f0e-b2bd-6e87956cb80c",
+      "featured": true,
+      "variantGroup": "",
+      "availabilityStatus": "in_stock",
+      "stockQty": 10,
+      "leadTimeDays": 7,
+      "active": true,
+      "demoOnly": true,
+      "createdAt": "2026-11-15T12:56:17.493Z",
+      "updatedAt": "2026-11-15T12:56:17.493Z"
+    },
+    {
+      "id": "vector-suspension",
+      "accent": "#e87c46",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "suspension",
+      "createdAt": "2026-10-24T12:34:26.254Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Explore the spring, damper body and reservoir geometry. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": false,
+      "finish": "Ember / Alloy",
+      "imageUrl": "/previews/dth-demo/vector-suspension.png",
+      "modelUrl": "/models/dth-demo/vector-suspension.glb",
+      "name": "Vector Coilover",
+      "price": 3050000,
+      "slug": "vector-suspension",
+      "specs": {
+        "Collection": "Vector",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.254Z",
+      "vehicleIds": [
+        "yamaha-nvx-v2"
+      ]
+    },
+    {
+      "id": "apex-mirrors",
+      "accent": "#d7f55c",
+      "active": true,
+      "assetLicense": "Original illustrative project asset",
+      "category": "mirrors",
+      "createdAt": "2026-10-24T12:34:26.264Z",
+      "currency": "VND",
+      "demoOnly": true,
+      "description": "Examine the mirror pair, stem design and surface treatment. Original illustrative FYP model; not a manufacturer product or a dimensionally verified part.",
+      "featured": true,
+      "finish": "Acid / Graphite",
+      "imageUrl": "/previews/dth-demo/apex-mirrors.png",
+      "modelUrl": "/models/dth-demo/apex-mirrors.glb",
+      "name": "Apex Mirror set",
+      "price": 650000,
+      "slug": "apex-mirrors",
+      "specs": {
+        "Collection": "Apex",
+        "Asset purpose": "Visual prototype only",
+        "Fitment source": "Synthetic demo mapping",
+        "Payment": "Simulation only"
+      },
+      "updatedAt": "2026-10-24T12:34:26.264Z",
+      "vehicleIds": [
+        "yamaha-nvx-v1"
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "yamaha-nvx-v1",
+      "demoOnly": true,
+      "make": "Yamaha",
+      "model": "NVX V1"
+    },
+    {
+      "id": "yamaha-nvx-v2",
+      "demoOnly": true,
+      "make": "Yamaha",
+      "model": "NVX V2"
+    },
+    {
+      "id": "yamaha-nvx-v3",
+      "demoOnly": true,
+      "make": "Yamaha",
+      "model": "NVX V3"
+    }
+  ],
+  "hashes": [
+    {
+      "productId": "ohlins",
+      "url": "/models/ai-products/0262d0bd-690d-439e-8132-8b07088abadb.glb",
+      "bytes": 43225496,
+      "sha256": "79d2b2bdf8824a775e5cc8adffce313e2a687fb864fcef540c09eb084d536e98"
+    },
+    {
+      "productId": "profender",
+      "url": "/models/ai-products/757e9e8c-96bb-4f0e-b2bd-6e87956cb80c.glb",
+      "bytes": 40150392,
+      "sha256": "1aae680e42f7fac46e806148671cca21bee46546ea7201c9dcffb62a19171eb5"
+    },
+    {
+      "productId": "vector-suspension",
+      "url": "/models/dth-demo/vector-suspension.glb",
+      "bytes": 163180,
+      "sha256": "47193d19d4c51e93081dda7eae06e141dc4c442f801ae26cda9ca92078c981b2"
+    },
+    {
+      "productId": "apex-mirrors",
+      "url": "/models/dth-demo/apex-mirrors.glb",
+      "bytes": 35616,
+      "sha256": "ddb9e9b9e8df24ad451a0b25f920c02b88af8971c620ea8751f82ceec1054029"
+    }
+  ]
+}

@@ -28,6 +28,11 @@ export function normalizeCheckoutDetails(body) {
   if (!/^[+()0-9 .-]+$/.test(phone) || !/[0-9]{7}/.test(phone.replace(/\D/g, ''))) throw new InputError('Enter a valid phone number.');
   const email = text(body.email, 'email', 3, CHECKOUT_LIMITS.email, { lower: true });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new InputError('Enter a valid email.');
+  if (body.fulfillment === 'walk-in-installation') {
+    if (body.paymentMethod !== 'test-deposit') throw new InputError('Choose the test deposit option.');
+    return { recipientName, phone, email, note: text(body.note, 'order note', 0, CHECKOUT_LIMITS.note, { optional: true }),
+      fulfillment: 'walk-in-installation', paymentMethod: 'test-deposit', demoOnly: true };
+  }
   const addressLine = text(body.addressLine, 'delivery address', 5, CHECKOUT_LIMITS.addressLine);
   const city = text(body.city, 'city', 2, CHECKOUT_LIMITS.city);
   const note = text(body.note, 'order note', 0, CHECKOUT_LIMITS.note, { optional: true });

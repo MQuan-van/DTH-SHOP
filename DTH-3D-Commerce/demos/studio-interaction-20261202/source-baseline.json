@@ -1,0 +1,52 @@
+[
+  {
+    "path": "frontend/src/experience/spatial25/StudioSpatial25.jsx",
+    "exists": true,
+    "sha256": "dc39d2e37796c7ab70ade36f1f8d2a5bd49cd1a31a4db22f00da0383c342ffd7"
+  },
+  {
+    "path": "frontend/src/experience/spatial25/ShowroomCarousel25.jsx",
+    "exists": true,
+    "sha256": "908ea197c46cda60ce22183b94cc7c60297070d29f1eb8847463c4a30a1a932e"
+  },
+  {
+    "path": "frontend/src/experience/spatial25/useGalleryScroll25.js",
+    "exists": true,
+    "sha256": "a586df5bf6738efe4f8b6414d2e4a92d4859b3c8f3fef50316f82e96239ab379"
+  },
+  {
+    "path": "frontend/src/experience/spatial25/useShowroomCarousel25.js",
+    "exists": true,
+    "sha256": "d37ced31240ecb980706cc54bed29ab072660d387c63b9e77aefb71b8e498979"
+  },
+  {
+    "path": "frontend/src/experience/spatial25/gallery-motion25.css",
+    "exists": true,
+    "sha256": "76e337f8b22418256d47c5ebef3613e8320437137ea4aac21f31dd305af6f696"
+  },
+  {
+    "path": "frontend/src/experience/spatial25/showroom-integration25.css",
+    "exists": true,
+    "sha256": "e79a172dd26c21baca8811ad7a10c89db2ff3106f13d84c45e68416085992def"
+  },
+  {
+    "path": "frontend/src/experience/studio25Preview/GalleryMotionDirector25.jsx",
+    "exists": true,
+    "sha256": "863306e4da9bb962a43d93ca6f1bc2aeb8a3d1b5b6f2b2d7fe9c98eede9ee2c3"
+  },
+  {
+    "path": "frontend/src/experience/spatial25/studioInteraction25.logic.mjs",
+    "exists": false,
+    "sha256": null
+  },
+  {
+    "path": "frontend/src/experience/spatial25/studioReturn25.logic.mjs",
+    "exists": false,
+    "sha256": null
+  },
+  {
+    "path": "frontend/src/experience/studio25Preview/SpatialStage25.jsx",
+    "exists": true,
+    "sha256": "1f17276791033293eaa489ace469412ff56953b8e59355cc31ec6004529e0b87"
+  }
+]

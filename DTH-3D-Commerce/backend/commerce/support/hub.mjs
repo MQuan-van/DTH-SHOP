@@ -9,9 +9,10 @@ export function createSupportHub(sessionFor) {
     return ok;
   }
   function close(client) { clearInterval(client.timer); clients.delete(client); if (!client.res.writableEnded) client.res.end(); }
+  function endSession(client) { frame(client.res, 'session-ended', {}); close(client); }
   async function verify(client) {
     const auth = await sessionFor(client.req);
-    if (!auth || String(auth.user._id) !== client.userId || auth.user.role !== client.role) { frame(client.res, 'session-ended', {}); close(client); return false; }
+    if (!auth || String(auth.user._id) !== client.userId || auth.user.role !== client.role) { endSession(client); return false; }
     return true;
   }
   async function publish(customerId, event, data) {
@@ -24,7 +25,7 @@ export function createSupportHub(sessionFor) {
     if (clients.size >= 200 || [...clients].filter(c => c.userId === userId).length >= CHAT_LIMITS.connectionsPerUser) return res.status(429).json({ message: 'Too many live chat tabs. Close another tab and retry.' });
     res.status(200).set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
     res.flushHeaders(); res.write('retry: 2000\n\n');
-    const client = { req, res, userId, role: req.auth.user.role, timer: null, checking: false };
+    const client = { req, res, userId, sessionId: String(req.auth.session._id), role: req.auth.user.role, timer: null, checking: false };
     clients.add(client); frame(res, 'ready', { connected: true });
     client.timer = setInterval(async () => {
       if (client.checking) return;
@@ -34,5 +35,10 @@ export function createSupportHub(sessionFor) {
     }, 10000);
     client.timer.unref?.(); res.on('close', () => close(client));
   }
-  return { connect, publish, disconnectUser(userId) { for (const c of [...clients]) if (c.userId === String(userId)) { frame(c.res, 'session-ended', {}); close(c); } }, close() { for (const c of [...clients]) close(c); } };
+  return {
+    connect, publish,
+    disconnectSession(sessionId) { for (const client of [...clients]) if (client.sessionId === String(sessionId)) endSession(client); },
+    disconnectUser(userId) { for (const client of [...clients]) if (client.userId === String(userId)) endSession(client); },
+    close() { for (const client of [...clients]) close(client); },
+  };
 }

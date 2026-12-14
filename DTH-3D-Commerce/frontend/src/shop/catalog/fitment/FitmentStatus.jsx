@@ -3,6 +3,14 @@ import { explainFitment } from './fitment.logic.mjs';
 import { useFitmentMotion } from './useFitmentMotion';
 import styles from './Fitment.module.css';
 
+const conciseTitles = {
+  listed: 'Catalog match',
+  'not-listed': 'No catalog match',
+  'no-vehicle': 'Select a vehicle to check fit',
+  'missing-vehicle': 'Vehicle unavailable',
+  'missing-fitment': 'Compatibility unknown',
+};
+
 export function FitmentGlyph({ status }) {
   const d = status === 'compatible' ? 'm5 12 4 4 10-10'
     : status === 'incompatible' ? 'm7 7 10 10 M17 7 7 17'
@@ -12,7 +20,7 @@ export function FitmentGlyph({ status }) {
 }
 
 export default function FitmentStatus({ product, vehicleId, vehicles, compact = false,
-  motion = false, onChooseVehicle, onExploreMatches }) {
+  concise = false, motion = false, onChooseVehicle, onExploreMatches }) {
   const ref = useRef(null);
   const state = explainFitment(product, vehicleId, vehicles);
   useFitmentMotion(ref, `${product?.id}:${vehicleId}:${state.reason}:${state.vehicleLabel}`, motion);
@@ -20,12 +28,12 @@ export default function FitmentStatus({ product, vehicleId, vehicles, compact = 
     data-fitment-status={state.status} aria-label={`Compatibility for ${product?.name || 'this part'}`}>
     <div className={styles.statusHeading} data-fitment-enter>
       <span className={styles.statusIcon}><FitmentGlyph status={state.status}/></span>
-      <div><strong>{state.title}</strong>
+      <div><strong>{concise ? conciseTitles[state.reason] : state.title}</strong>
         {!compact && state.vehicleLabel && <p className={styles.vehicleName}>{state.vehicleLabel}</p>}
       </div>
     </div>
     {!compact && <>
-      <p className={styles.reason}>{state.detail}</p>
+      {!concise && <p className={styles.reason}>{state.detail}</p>}
       <div className={styles.actions}>
         {typeof onChooseVehicle === 'function' && <button type="button" onClick={onChooseVehicle}>
           {vehicleId ? 'Change vehicle' : 'Choose vehicle'}
@@ -34,8 +42,10 @@ export default function FitmentStatus({ product, vehicleId, vehicles, compact = 
           Show matching parts
         </button>}
       </div>
-      {state.canExplore && onExploreMatches && <small className={styles.fineprint}>Keeps your current search, category and price filters.</small>}
-      <small className={styles.fineprint}>Synthetic demo data · Verify real fitment with the supplier.</small>
+      {!concise && <>
+        {state.canExplore && onExploreMatches && <small className={styles.fineprint}>Keeps your current search, category and price filters.</small>}
+        <small className={styles.fineprint}>Synthetic demo data · Verify real fitment with the supplier.</small>
+      </>}
     </>}
     <span className={styles.scanTrack} aria-hidden="true"><i data-fitment-scan /></span>
   </section>;

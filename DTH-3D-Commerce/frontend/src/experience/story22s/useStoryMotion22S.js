@@ -1,17 +1,47 @@
 import { useLayoutEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { STORY22S, sampleStudy22S } from './story22s.logic.mjs';
+import { mountCinematicStory, storyChapter242 } from './cinematicStoryMotion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /** All animation ownership is scoped to this route. No wheel capture or global killAll. */
-export function useStoryMotion22S({ root, study, stage, nav, director, enabled, compact, onChapter }) {
-  const seek = useRef(() => {}), onChapterRef = useRef(onChapter);
+export function useStoryMotion22S({ root, study, stage, nav, director, enabled, compact, cinematic = false, onChapter, onStudyView }) {
+  const seek = useRef(() => {}), onChapterRef = useRef(onChapter), onStudyViewRef = useRef(onStudyView);
+  const location = useLocation(), navigate = useNavigate();
+  const router = useRef({ location, navigate }), writtenHash = useRef(null);
+  const previousChapter = useRef(null);
+  router.current = { location, navigate };
   onChapterRef.current = onChapter;
+  onStudyViewRef.current = onStudyView;
   useLayoutEffect(() => {
     const page = root.current, runway = study.current, panel = stage.current, navigation = nav.current;
     if (!page || !navigation) return undefined;
+    if (cinematic) {
+      const previous = previousChapter.current;
+      const controller = mountCinematicStory({
+        page, runway, panel, navigation, director, enabled, compact,
+        onChapter: value => onChapterRef.current(value),
+        onStudyView: value => onStudyViewRef.current?.(value),
+        onHash(hash) {
+          const { location: current, navigate: go } = router.current;
+          if (current.hash === hash || writtenHash.current === hash) return;
+          writtenHash.current = hash;
+          go({ pathname: current.pathname, search: current.search, hash }, { preventScrollReset: true });
+        },
+      });
+      seek.current = controller.seek;
+      const resume = previous === 'craft' || previous === 'detail'
+        ? requestAnimationFrame(() => controller.seek(previous, { scroll: true, instant: true })) : 0;
+      return () => {
+        cancelAnimationFrame(resume);
+        previousChapter.current = controller.chapter();
+        seek.current = () => {};
+        controller.destroy();
+      };
+    }
     let live = true, refreshFrame = 0, ctx, tween, resizeObserver;
     let lastChapter = '';
     const notify = key => { if (key !== lastChapter) { lastChapter = key; onChapterRef.current(key); } };
@@ -127,6 +157,16 @@ export function useStoryMotion22S({ root, study, stage, nav, director, enabled, 
       for (const key of ['--s22-study-p']) page.style.removeProperty(key);
       for (const node of page.querySelectorAll('[data-s22-form], [data-s22-detail]')) { node.style.removeProperty('opacity'); node.style.removeProperty('transform'); }
     };
-  }, [root, study, stage, nav, director, enabled, compact]);
+  }, [root, study, stage, nav, director, enabled, compact, cinematic]);
+  useLayoutEffect(() => {
+    if (!cinematic) return undefined;
+    const hash = location.hash;
+    if (writtenHash.current === hash) { writtenHash.current = null; return undefined; }
+    const chapter = storyChapter242(hash);
+    if (!chapter) return undefined;
+    // The shell resets scroll on a route change. Resolve direct links after that layout pass.
+    const frame = requestAnimationFrame(() => seek.current(chapter, { scroll: true, instant: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [cinematic, location.hash]);
   return seek;
 }

@@ -11,22 +11,13 @@ import {
   inspectGLB,
   sha256Bytes,
   versionedModelURL,
-  ASSET_LIMITS
+  ASSET_LIMITS, AI_PRODUCT_LIMITS
 } from './modelValidation.mjs';
 import { inspectProductGeometry, resolvePresentation } from './profileTransform.mjs';
-const HIGH_FIDELITY_LIMITS = Object.freeze({
-  ...ASSET_LIMITS,
 
-  bytes: 64 * 1024 * 1024,
-  decodedBytes: 256 * 1024 * 1024,
-
-  vertices: 2_000_000,
-  triangles: 1_500_000,
-});
-
-function limitsForModel(url) {
-  return url.startsWith('/models/ai-products/')
-    ? HIGH_FIDELITY_LIMITS
+function limitsForModel(url, product) {
+  return url.startsWith('/models/ai-products/') || /^\/models\/order-builds\/DTH-[A-Z0-9-]+\/part-[0-9]{1,2}\.glb$/.test(url) && product.orderSnapshotBudget === 'ai-product'
+    ? AI_PRODUCT_LIMITS
     : ASSET_LIMITS;
 }
 
@@ -52,8 +43,11 @@ export function useProfiledModel(product,selection,onFailure) {
           product.modelUrl,
           selection.candidate
         );
-        const limits = limitsForModel(request);
-        let record=rawCache.get(request);
+        const limits = limitsForModel(request, product);
+        // Private ordered models must recheck their owner/settlement/hash on
+        // every mount; do not retain their bytes in the public catalog cache.
+        const privateOrderModel = /^\/models\/order-builds\//.test(request);
+        let record=privateOrderModel ? null : rawCache.get(request);
         // if(!record){const bytes=await fetchModelBytes(request,{signal:controller.signal});const preflight=inspectGLB(bytes);const sha256=await sha256Bytes(bytes).catch(()=>null);record={bytes,preflight,sha256};}
 
         if (!record) {
@@ -86,7 +80,7 @@ export function useProfiledModel(product,selection,onFailure) {
           provenance:resolved.profile?.provenance??null,sha256:record.sha256,byteLength:record.preflight.byteLength,
           triangles:measured.triangles,vertices:measured.vertices,textures:measured.textures,textureDimensions:record.preflight.textureDimensions,
           warnings:record.preflight.warnings,sourceBounds:resolved.presentation.sourceBounds};
-        rawCache.delete(request);rawCache.set(request,record);while(rawCache.size>2)rawCache.delete(rawCache.keys().next().value);
+        if (!privateOrderModel) { rawCache.delete(request);rawCache.set(request,record);while(rawCache.size>2)rawCache.delete(rawCache.keys().next().value); }
         owned=parsed;setAsset({url:product.modelUrl,selection,measured,scene:parsed.scene,presentation:resolved.presentation,profile:resolved.profile,report});
       }catch(error){if(parsed&&parsed!==owned)disposeProductAsset(parsed);if(live&&error.name!=='AbortError')failure.current(error.message||'Unable to prepare the model.');}
     }

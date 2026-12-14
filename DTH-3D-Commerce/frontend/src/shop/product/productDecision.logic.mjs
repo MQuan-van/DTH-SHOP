@@ -1,5 +1,6 @@
 import { quoteOrder } from '../../../../shared/domain.mjs';
 import { commerceAvailability } from '../../../../shared/productCommerce.mjs';
+import { categoryId, isCategory } from '../../../../shared/categories.mjs';
 import { explainFitment, matchingQuery } from '../catalog/fitment/fitment.logic.mjs';
 
 export const PRODUCT_VIEW = Object.freeze({
@@ -18,9 +19,41 @@ export function safeShopReturn(source) {
     return `/shop${url.search}`;
   } catch { return '/shop'; }
 }
+export function productReturn(state) {
+  if (state?.fromStudio === true) {
+    const source = state.fromStudioProductHref;
+    const proof = source === undefined ? {} : { fromStudioProductHref: typeof source === 'string' && /^\/products\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source) ? source : '' };
+    return { href: '/', label: 'Back to Studio', state: { fromStudio: true, ...proof } };
+  }
+  if (state?.fromBag === '/bag') return { href: '/bag', label: 'Back to bag', state: { fromBag: '/bag' } };
+  const href = safeShopReturn(state?.fromShop);
+  const build = new URLSearchParams(href.split('?')[1]).get('mode') === 'build';
+  return { href, label: build ? 'Back to Build' : 'Back to parts', state: { fromShop: href } };
+}
+export function productBuildHref(source, product) {
+  let params = new URLSearchParams(safeShopReturn(source).split('?')[1]);
+  if (params.get('mode') !== 'build') params = new URLSearchParams({ mode: 'build' });
+  // View build opens the current draft, even when the original link had a cloud load request.
+  params.delete('savedBuild');
+  // An acknowledged product handoff points at the exact SKU already in the
+  // shared draft. Browsing filters must not hide it on arrival. This URL alone
+  // never adds a part or enables fitted rendering.
+  if (typeof product?.id === 'string' && product.id.length <= 80 &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id) && isCategory(product.category)) {
+    for (const key of ['q', 'max', 'fit', 'page']) params.delete(key);
+    params.set('category', categoryId(product.category));
+    params.set('spotlight', product.id);
+  }
+  return `/shop?${params}`;
+}
 export function matchingPartsHref(source) {
   const safe = safeShopReturn(source);
-  return `/shop?${matchingQuery(safe.split('?')[1] || '').toString()}`;
+  const params = matchingQuery(safe.split('?')[1] || '');
+  if (params.get('mode') === 'build') {
+    params.set('mode', 'shop');
+    params.delete('savedBuild');
+  }
+  return `/shop?${params}`;
 }
 export function validModelUrl(value) {
   // Same-origin GLB only. Meshopt and uncompressed GLB use the existing owned loader.
@@ -30,6 +63,13 @@ export function productSpecs(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
   return Object.entries(value).filter(([key, v]) => key && ['string', 'number', 'boolean'].includes(typeof v))
     .map(([key, v]) => [key, String(v)]);
+}
+
+/** Keep attribution text; internal generation IDs are not customer product details. */
+export function productAttribution(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/(?:^|;\s*)internal job\s+[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?=\s*(?:;|$))/gi, '')
+    .replace(/^;\s*/, '').trim();
 }
 export function purchaseState(product, vehicleId, vehicles, bag) {
   const match = explainFitment(product, vehicleId, vehicles);
@@ -45,20 +85,23 @@ export function purchaseState(product, vehicleId, vehicles, bag) {
   const priceOK = validPrice(product?.price);
   const canAdd = available && match.canAdd && priceOK && remaining > 0 && !full && !damaged;
   let reason = '';
-  if (!available) reason = commerce.kind === 'demo' ? 'This product is no longer available.' : commerce.detail;
+  if (!product || product.active === false) reason = 'This product is no longer available.';
+  else if (!commerce.orderable) reason = 'This variant is out of stock.';
   else if (!priceOK) reason = 'Price unavailable. Please check the catalog again.';
   else if (!match.canAdd) reason = match.detail;
   else if (damaged) reason = 'Review this item in your bag before continuing.';
-  else if (full) reason = 'Demo bag limit reached: 20 product/vehicle lines.';
-  else if (!remaining) reason = 'Demo limit reached: 10 of this part for this vehicle.';
+  else if (full) reason = 'Your bag has reached its 20-line limit.';
+  else if (!remaining) reason = commerce.kind === 'in_stock' && allInBag >= commerce.max
+    ? 'All indicative stock for this variant is already in your bag.'
+    : 'Limit reached: 10 of this part per vehicle.';
   return { match, inBag, remaining, full, available, priceOK, canAdd, reason };
 }
 export function validatePurchase({ product, products, vehicleId, vehicles, bag, quantity }) {
   const current = list(products).find(item => item?.id === product?.id && item.active !== false);
   const state = purchaseState(current, vehicleId, vehicles, bag);
-  if (!state.canAdd) throw new Error(state.reason || 'Choose a matching demo vehicle.');
+  if (!state.canAdd) throw new Error(state.reason || 'Choose a matching vehicle.');
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > state.remaining) {
-    throw new Error('Choose a valid quantity within the demo bag limit.');
+    throw new Error('Choose a valid quantity within the bag limit.');
   }
   // The same domain rule as checkout, not a compatibility verdict from the 3D mesh.
   const quote = quoteOrder([{ productId: current.id, vehicleId, quantity }], list(products), list(vehicles));

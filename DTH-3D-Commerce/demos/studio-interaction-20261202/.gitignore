@@ -1,0 +1,4 @@
+dist/
+.vite-cache/
+*.log
+running.json

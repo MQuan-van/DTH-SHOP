@@ -1,6 +1,17 @@
 /* Shop/Quick View only. No global layout, model or camera rules. */
 .strip,.status { --fit-blue:#0066cc;--fit-ink:#14232f;--fit-muted:#526472;--fit-line:#c8dbe5;--fit-signal:var(--fit-blue);box-sizing:border-box; }
 .strip *,.status * { box-sizing:border-box; }
+:global(.s253-commerce) .status {
+ --fit-blue:#8bb2ff;--fit-ink:#eef4ff;--fit-muted:#a1aec4;--fit-line:#293952;
+ color:var(--fit-ink);
+}
+:global(.s253-commerce) .status[data-fitment-status='compatible'] { --fit-signal:#9dbaff; }
+:global(.s253-commerce) .status[data-fitment-status='unknown'],
+:global(.s253-commerce) .status[data-fitment-status='unselected'] { --fit-signal:#d0bb94; }
+:global(.s253-commerce) .status[data-fitment-status='incompatible'] { --fit-signal:#ffb4bc; }
+:global(.s253-commerce) .status .vehicleName { color:#eef4ff; }
+:global(.s253-commerce) .status .reason,
+:global(.s253-commerce) .status .fineprint { color:#a1aec4; }
 .strip { position:relative;isolation:isolate;border-block:1px solid var(--fit-line);background:linear-gradient(105deg,#e8f6fb,#f6fafc 75%);padding:25px 24px 0;margin-top:22px;overflow:hidden; }
 .vehicleRow { display:flex;gap:24px;align-items:center;padding-bottom:24px; }
 .depthMark { position:relative;display:block;flex:0 0 74px;width:74px;height:74px;perspective:420px;color:var(--fit-blue); }

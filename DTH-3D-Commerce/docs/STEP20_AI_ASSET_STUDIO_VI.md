@@ -47,7 +47,7 @@ AI_ASSET_OUTPUT=D:\DTH-AI-Assets\generated
 4. Click chọn ảnh (ảnh đầu tiên là ảnh chính), tối đa 4 ảnh.
 5. Chọn **Generate 3D** và đồng ý xác nhận tiêu credits.
 6. Đợi Meshy xử lý. Task và trạng thái được lưu trong `generated/.dth-ai-studio/state.json` và phần mềm poll khoảng 12 giây. Không bấm lại khi task đang chạy.
-7. Khi `GLB ready`, chọn **Preview GLB 360°**, sau đó chọn phiên bản xe và Publish. Quay lại `/shop?mode=build`, làm mới trang và chọn phiên bản tương ứng.
+7. Chọn **Preview GLB 360°** để tải file nội bộ và kiểm tra trong Studio. Đóng preview để giải phóng tài nguyên của model. Nút Publish chỉ hiện khi file nằm trong giới hạn Build. Nếu cần file gốc, lấy `<internal-task-id>.glb` trong thư mục `generated`.
 8. Nếu model không đúng, publish lại một task GLB đã có để khôi phục, hoặc đơn giản là **không publish**. Model GLB tự nhập trước đó vẫn giữ nguyên.
 
 **Lưu ý:** V1 / V2 / V3 trong Build luôn là xe thật hay mô hình minh họa tùy dữ liệu. Meshy tạo mô hình mô phỏng, **không** được dùng như bản đo cơ khí chính xác hoặc hướng dẫn lắp phụ tùng.
@@ -57,7 +57,8 @@ AI_ASSET_OUTPUT=D:\DTH-AI-Assets\generated
 - Chỉ Admin có thể liệt kê ảnh, lấy thumbnail, xem task, preview và publish.
 - Chỉ bản GLB đã được publish mới có endpoint công khai (`/api/shop/ai-assets/models/vX.glb`).
 - Ảnh trong inbox **không tự gửi lên Meshy**; chỉ gửi ảnh khi người dùng bấm Generate và xác nhận.
-- Mỗi ảnh tối đa 20 MB; GLB tối đa 128 MiB theo giới hạn viewer Step19.
+- Mỗi ảnh tối đa 20 MB. GLB nguồn tối đa 160 MiB. Giới hạn tải được kiểm tra cả ở header và trong stream. Admin preview dùng trần 160 MiB và tiếp tục kiểm tra cấu trúc và ngân sách tài nguyên trước khi dựng hình. Publish NVX giữ trần 128 MiB, export Shop giữ trần 64 MiB.
+- Studio phân biệt Meshy đã tạo xong, tải bị chặn và file nguồn đã lưu. Job bị chặn bởi giới hạn nguồn ngừng tự tải. **Retry download** truy vấn đúng task cũ để lấy URL mới. Khi nâng cấp từ lỗi giới hạn 128 MiB cũ, backend tự thử đúng một lần theo giới hạn nguồn mới.
 - Ảnh dưới thư mục con chưa hỗ trợ, copy trực tiếp vào `inbox`.
 - Hai quy trình generate không được chạy song song. Nếu rớt mạng ở thời điểm Meshy đã nhận task nhưng chưa nhận ID, task chuyển `UNCERTAIN`; kiểm tra Meshy Request Logs trước khi thử lại để tránh trừ credits hai lần.
 - Chỉ một backend process được quản lý cùng thư mục `generated`; `state.json` là trạng thái local, chưa thiết kế cho nhiều server.
@@ -71,7 +72,7 @@ AI_ASSET_OUTPUT=D:\DTH-AI-Assets\generated
 ```bat
 node "C:\DTH-AI-Step20.mjs" --project "." --check
 node "C:\DTH-AI-Step20.mjs" --project "." --apply
-node --test tests/ai-assets-20.test.mjs
+node --test tests/ai-assets-20.test.mjs tests/ai-assets-download.test.mjs tests/ai-asset-preview.test.mjs
 npm run build --workspace frontend
 npm run dev --workspace backend
 npm run dev --workspace frontend
@@ -79,10 +80,11 @@ npm run dev --workspace frontend
 
 Truy cập `/admin/ai-assets`. Nếu frontend hiển thị `API mode required`, kiểm tra cấu hình API mode hiện tại. Nếu backend trả về 401/403, đăng nhập tài khoản Admin.
 
+Ca nghiệm thu trình duyệt `node tests/browser/ai-asset-preview.mjs` dùng hai GLB gốc 128,35 MiB và 38,29 MiB. Đặt `DTH_AI_PREVIEW_ORIGINALS` là đường dẫn tuyệt đối tới thư mục `generated` chứa hai file. Runner sao chép chúng vào môi trường tạm, phục vụ qua route Admin của ứng dụng với phiên fixture, và kiểm tra dựng hình, xoay, zoom và mở lại.
+
 ### Giới hạn thực tế của bản phát hành
 
-- Chưa xác minh với **API key thật** hoặc gọi task Meshy có tính phí.
-- Tạo model, tải GLB, duyệt và publish được kiểm thử bằng **mô phỏng Response của Meshy**, không tiêu credits.
+- Khôi phục GLB đã được đối chiếu bằng task Meshy có sẵn. Các ca tạo task, giới hạn tải và publish dùng fixture mô phỏng, không tiêu credits.
 - Frontend/GLB/driver Windows phải kiểm tra trên máy người dùng. Các test cung cấp không thay thế E2E browser.
 - Không có hệ thống tính tiền, upload ảnh từ browser, background workers phân tán hoặc lựa chọn texture nâng cao.
 

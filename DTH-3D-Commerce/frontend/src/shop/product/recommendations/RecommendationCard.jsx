@@ -23,8 +23,8 @@ export default function RecommendationCard({ product, vehicleLabel, fromShop, mo
         <p className={styles.category}>{CATEGORY_LABELS[product.category]}</p>
         <h3>{product.name}</h3>
         <p className={styles.finish}>{typeof product.finish === 'string' ? product.finish : 'Finish not specified'}</p>
-        <p className={styles.price}>{formatMoney(product.price)}<small>DEMO PRICE</small></p>
-        <p className={styles.match}><span aria-hidden="true">✓</span> Matches {vehicleLabel}</p>
+        <p className={styles.price}>{formatMoney(product.price)}</p>
+        <p className={styles.match}><span aria-hidden="true">✓</span> Catalog match for {vehicleLabel}</p>
         <span className={styles.cardAction}>View product</span>
       </div>
     </Link>

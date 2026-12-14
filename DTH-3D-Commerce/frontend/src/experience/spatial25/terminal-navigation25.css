@@ -1,0 +1,53 @@
+/* Only the default intro / Studio owns this transparent shell. */
+.dth-store[data-terminal-studio=true] { min-height: 0; background: #000; }
+.dth-store[data-terminal-studio=true] > main { display: block; min-height: 0; margin: 0; padding: 0; }
+.dth-store .dth-terminal-header25 {
+  position: fixed; z-index: 46; inset: 0 0 auto; height: calc(64px + env(safe-area-inset-top, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: env(safe-area-inset-top, 0px) max(28px, env(safe-area-inset-right, 0px)) 0 max(28px, env(safe-area-inset-left, 0px));
+  margin: 0; border: 0; background: transparent; color: #f4f7fb;
+  font-family: var(--one-font, 'Manrope', 'Segoe UI', sans-serif); pointer-events: none;
+}
+.dth-terminal-header25 > * { pointer-events: auto; }
+.dth-terminal-header25 .dth-terminal-brand25 { display: flex; align-items: center; gap: 12px; min-height: 44px; width: fit-content; color: inherit; }
+.dth-terminal-brand25 > strong { font-size: 29px; line-height: 1; font-weight: 800; letter-spacing: -.075em; }
+.dth-terminal-mark25 { position: relative; display: block; width: 24px; height: 25px; }
+.dth-terminal-mark25 i { position: absolute; inset: 0 auto 0 0; width: 5px; transform: skewX(-22deg); background: #2263df; }
+.dth-terminal-mark25 i:nth-child(2) { left: 8px; background: #76aaf4; }
+.dth-terminal-mark25 i:nth-child(3) { left: 16px; background: #b7d9ef; }
+.dth-terminal-header25 .dth-terminal-menu-trigger25 { min-width: 64px; min-height: 44px; padding: 8px 0 8px 12px; color: inherit; font-size: 15px; font-weight: 600; }
+.dth-store .dth-terminal-menu25 {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+  margin: 0; padding: max(16px, env(safe-area-inset-top, 0px)) max(36px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(36px, env(safe-area-inset-left, 0px));
+  border: 0; border-radius: 0; background: #05080d; color: #f4f7fb; color-scheme: dark;
+  overflow: auto; overscroll-behavior: contain; font-family: var(--one-font, 'Manrope', 'Segoe UI', sans-serif);
+}
+.dth-terminal-menu25::backdrop { background: #05080d; }
+.dth-terminal-menu25 .dth-terminal-menu-top25 { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; }
+.dth-terminal-menu25 .dth-terminal-menu-top25 h2 { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 500; color: #9aabbe; }
+.dth-terminal-menu25 .dth-terminal-menu-top25 button { min-width: 64px; min-height: 44px; padding: 8px 0 8px 12px; font-size: 15px; font-weight: 600; }
+.dth-terminal-menu-content25 { max-width: 1240px; margin: clamp(32px, 6vh, 76px) auto 0; display: grid; grid-template-columns: 1fr minmax(240px, .45fr); gap: clamp(32px, 8vw, 120px); align-items: end; }
+.dth-terminal-menu25 .dth-terminal-primary25 { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.dth-terminal-menu25 .dth-terminal-primary25 a { display: block; min-height: 44px; max-width: 100%; padding: 3px 0; font-size: clamp(42px, 7.8vw, 100px); font-weight: 550; line-height: 1.08; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.dth-terminal-menu25 .dth-terminal-utilities25 { display: grid; gap: 22px; padding-bottom: 9px; }
+.dth-terminal-menu25 .dth-terminal-utilities25 :is(a, button) { display: grid; gap: 5px; align-content: center; min-width: 0; min-height: 48px; padding: 0; text-align: left; }
+.dth-terminal-utilities25 span { font-size: 18px; line-height: 1.4; }
+.dth-terminal-utilities25 small { font-size: 12px; line-height: 1.6; color: #a6b8ca; overflow-wrap: anywhere; }
+.dth-terminal-utilities25 b { font-size: 13px; font-weight: 500; color: #a6b8ca; margin-left: 10px; font-variant-numeric: tabular-nums; }
+.dth-terminal-menu25 :is(a, button), .dth-terminal-header25 :is(a, button) { touch-action: manipulation; -webkit-tap-highlight-color: #2263df33; transition: color .16s ease; }
+.dth-store :is(.dth-terminal-menu25, .dth-terminal-header25) :is(a, button):focus-visible { outline: 2px solid #7ab6ff; outline-offset: 5px; }
+.dth-terminal-menu25 .dth-terminal-primary25 a[aria-current=page], .dth-terminal-menu25 :is(a, button):hover, .dth-terminal-header25 :is(a, button):hover { color: #78aaff; }
+@media (max-width: 600px) {
+  .dth-store .dth-terminal-header25 { height: calc(60px + env(safe-area-inset-top, 0px)); padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+  .dth-store .dth-terminal-menu25 { padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)); }
+  .dth-terminal-menu-content25 { grid-template-columns: 1fr; gap: 34px; margin-top: 28px; }
+  .dth-terminal-menu25 .dth-terminal-primary25 a { font-size: clamp(44px, 12vw, 65px); }
+  .dth-terminal-menu25 .dth-terminal-utilities25 { gap: 14px; }
+}
+@media (max-height: 560px) and (min-width: 601px) {
+  .dth-terminal-menu-content25 { margin-top: 16px; }
+  .dth-terminal-menu25 .dth-terminal-primary25 a { font-size: clamp(40px, 11vh, 64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dth-terminal-menu25 :is(a, button), .dth-terminal-header25 :is(a, button) { transition: none; }
+}

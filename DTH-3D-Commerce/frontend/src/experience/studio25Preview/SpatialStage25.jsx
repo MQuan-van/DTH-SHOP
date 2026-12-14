@@ -7,6 +7,9 @@ import { useProduct3DProfile } from '../../shop/product/3d/useProduct3DProfile.j
 import { useProfiledModel, clearProfiledModelCache } from '../../shop/product/3d/useProfiledModel.js';
 import { galleryKey24 } from '../galleryDemo24/gallery-demo.logic.mjs';
 import ShelfCapture25 from './ShelfCapture25.jsx';
+import GalleryMotionDirector25, { LegacyVisibility25 } from './GalleryMotionDirector25.jsx';
+import ShowroomComposite25 from './ShowroomComposite25.jsx';
+import { showroomSlots25 } from './showroom-pose25.mjs';
 import { describeProduct25 } from './shelf-capture25.logic.mjs';
 import { allowIdleOrbit25, createTravel25, guardCamera25, idleOrbitAngle25, nearestResident25, projectPoint25, residents25, scenePermitted25, station25, stationPose25 } from './spatial-stage25.logic.mjs';
 
@@ -38,7 +41,7 @@ function Lighting25({ onError }) {
     <directionalLight position={[-4, 6, 6]} intensity={2.1} /><directionalLight position={[4, 1, -4]} intensity={1.15} /></>;
 }
 /** Each parsed original scene is owned and disposed by the existing bounded product hook. */
-function ProductStation25({ product, station, identity, registry }) {
+function ProductStation25({ product, station, identity, registry, initiallyHidden = false }) {
   const failed = useCallback(message => { registry.errors.set(product.id, { identity, message }); registry.notify(); }, [registry, product.id, identity]);
   const selection = useProduct3DProfile(product), asset = useProfiledModel(product, selection, failed), root = useRef(null);
   const { invalidate } = useThree(), fit = asset?.presentation;
@@ -46,11 +49,14 @@ function ProductStation25({ product, station, identity, registry }) {
   useLayoutEffect(() => {
     if (!asset || !descriptor || !root.current) return;
     const group = root.current, meshes = [], undo = [];
+    group.visible = !initiallyHidden;
     group.updateMatrixWorld(true);
     const entry = { id: product.id, identity, posterKey: galleryKey24(product), asset, descriptor, station: [...station], center: descriptor.center.map((n, i) => n + station[i]), radius: descriptor.radius, root: group, meshes, rendered: false };
     asset.scene.traverse(node => {
       if (!node.isMesh) return;
-      let visible = true; for (let p = node; p; p = p.parent) if (!p.visible) visible = false;
+      // The outer display root starts hidden during carousel entry. Its temporary
+      // visibility must not erase the authored surface list used by Inspect.
+      let visible = true; for (let p = node; p && p !== group; p = p.parent) if (!p.visible) visible = false;
       if (visible) meshes.push(node);
       const previous = node.onAfterRender;
       const after = function (...args) {
@@ -62,7 +68,7 @@ function ProductStation25({ product, station, identity, registry }) {
     registry.errors.delete(product.id); registry.entries.set(product.id, entry); registry.notify(); invalidate();
     return () => { undo.forEach(fn => fn()); if (registry.entries.get(product.id) === entry) registry.entries.delete(product.id); registry.notify(); };
   }, [asset, descriptor, identity, product.id, registry, station, invalidate]);
-  return <group ref={root} position={station}>
+  return <group ref={root} position={station} visible={!initiallyHidden}>
     {asset && fit && <group position={fit.center} rotation={fit.rotation} scale={fit.scale}>
       <group position={fit.offset}><primitive object={asset.scene} dispose={null} /></group>
     </group>}
@@ -251,10 +257,21 @@ function Director25({ selectedId, identity, registry, callbacks, apiRef, retry, 
   return null;
 }
 
-export default function SpatialStage25({ products = [], selectedId = '', reduced = false, orbitDisabled = false, active = true, blocked = false, onStatus, onAnchor, apiRef, shelfProducts = [], onShelfPoster }) {
+export default function SpatialStage25({ products = [], selectedId = '', reduced = false, orbitDisabled = false, active = true, blocked = false, onStatus, onAnchor, apiRef, shelfProducts = [], onShelfPoster, intro = null, showroom = null }) {
   const registry = useMemo(createRegistry25, []), stations = useRef(new Map()), nextStation = useRef(0), latest = useRef({});
-  latest.current = { products, selectedId, onStatus, onAnchor };
   const [residents, setResidents] = useState(() => selectedId ? [selectedId] : []), [attempts, setAttempts] = useState({}), [canvasEpoch, setCanvasEpoch] = useState(0), [fatalError, setFatalError] = useState(false);
+  latest.current = { products, selectedId, onStatus, onAnchor, intro, showroom, attempts };
+  const carousel = !!showroom;
+  const getShowroomResidents = () => showroom ? showroomSlots25(showroom.progress.current, showroom.products.length).map(slot => showroom.products[slot.index]?.id).filter(Boolean) : [];
+  const [showroomResidents, setShowroomResidents] = useState(getShowroomResidents);
+  useLayoutEffect(() => {
+    if (!showroom) { setShowroomResidents([]); return; }
+    const sync = () => {
+      const ids = showroomSlots25(showroom.progress.current, showroom.products.length).map(slot => showroom.products[slot.index]?.id).filter(Boolean);
+      setShowroomResidents(previous => previous.join('|') === ids.join('|') ? previous : ids);
+    };
+    const stop = showroom.progress.subscribe(sync); sync(); return stop;
+  }, [showroom?.progress, showroom?.products]);
   const [status, setStatus] = useState({ phase: 'loading', productId: selectedId, displayProductId: selectedId }), fatal = useRef(false), displayed = useRef(selectedId);
   displayed.current = status.displayProductId;
   const localAPI = useRef(null), api = apiRef || localAPI, directorAPI = useRef(null);
@@ -267,9 +284,12 @@ export default function SpatialStage25({ products = [], selectedId = '', reduced
     residents(value) { setResidents(previous => previous.join('|') === value.join('|') ? previous : value); },
   };
   const retry = useCallback(() => {
-    const product = latest.current.products.find(p => p.id === latest.current.selectedId); if (!product) return;
-    clearProfiledModelCache(product.modelUrl); registry.errors.delete(product.id);
-    setAttempts(previous => ({ ...previous, [product.id]: (previous[product.id] || 0) + 1 }));
+    const current = latest.current;
+    const failedIds = current.showroom ? [...registry.errors.keys()] : [current.selectedId];
+    const targets = current.products.filter(p => failedIds.includes(p.id));
+    if (!targets.length) targets.push(...current.products.filter(p => p.id === current.selectedId));
+    for (const product of targets) { clearProfiledModelCache(product.modelUrl); registry.errors.delete(product.id); }
+    setAttempts(previous => { const next = { ...previous }; for (const product of targets) next[product.id] = (previous[product.id] || 0) + 1; return next; });
     if (fatal.current) { fatal.current = false; setFatalError(false); setCanvasEpoch(n => n + 1); }
   }, [registry]);
   const failed = useCallback(message => {
@@ -287,25 +307,41 @@ export default function SpatialStage25({ products = [], selectedId = '', reduced
   useEffect(() => {
     if (status.phase !== 'loading' || !active || !selected) return;
     const timer = setTimeout(() => {
-      registry.errors.set(selected.id, { identity, message: 'The original 3D model is taking too long. Retry this product.' }); registry.notify();
+      if (fatal.current) return;
+      const current = latest.current;
+      const pending = current.showroom
+        ? current.showroom.products.filter(product => product.id === current.showroom.committedId && !registry.entries.has(product.id))
+        : current.products.filter(product => product.id === current.selectedId && !registry.entries.has(product.id));
+      for (const product of pending) {
+        const key = `${galleryKey24(product)}:${current.attempts[product.id] || 0}`;
+        registry.errors.set(product.id, { identity: key, message: 'The original 3D model is taking too long. Retry this product.' });
+      }
+      if (pending.length) registry.notify();
     }, 90000);
     return () => clearTimeout(timer);
-  }, [active, status.phase, selected?.id, identity, registry]);
+  }, [active, status.phase, selected?.id, identity, showroom?.committedId, registry]);
   const options = { reduced, active: active && !fatalError, blocked, orbitDisabled, failureRef: fatal };
-  const captureAllowed = !fatalError && !blocked && !orbitDisabled && residents.length <= 1 && status.productId === selectedId
+  const captureAllowed = !carousel && !fatalError && !blocked && !orbitDisabled && residents.length <= 1 && status.productId === selectedId
     && (status.phase === 'error' || (status.phase === 'ready' && status.displayProductId === selectedId));
-  return <div className="s25-stage-canvas" data-phase={status.phase} data-resident-count={residents.length} data-display-product={status.displayProductId} role="group" aria-label="Original 3D gallery" aria-busy={status.phase === 'loading'} style={{ width: '100%', height: '100%', position: 'relative' }}>
+  // Only carousel neighbors reside in this Canvas: three at rest/four in travel.
+  // Each removed ProductStation releases its mount-owned decoded GLB.
+  const mountedIds = carousel ? showroomResidents : residents;
+  return <div className="s25-stage-canvas" data-phase={status.phase} data-resident-count={mountedIds.length} data-display-product={status.displayProductId} role="group" aria-label="Original 3D gallery" aria-busy={status.phase === 'loading'} style={{ width: '100%', height: '100%', position: 'relative' }}>
     <StageBoundary25 key={canvasEpoch} onError={failed}>
-      <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, .8, 8], fov: 36, near: .005, far: 250 }}
+      <Canvas frameloop="demand" dpr={[1, 1.5]} resize={{ offsetSize: true }} camera={{ position: [0, .8, 8], fov: 36, near: .005, far: 250 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1; gl.outputColorSpace = THREE.SRGBColorSpace; }}>
         <Lighting25 onError={failed} />
-        <Director25 selectedId={selected?.id || ''} identity={identity} registry={registry} callbacks={callbacks} apiRef={directorAPI} retry={retry} options={options} />
-        {residents.map(id => products.find(product => product.id === id)).filter(Boolean).map(product => {
+        {carousel ? <GalleryMotionDirector25 intro={intro} showroom={showroom} registry={registry} callbacks={callbacks} apiRef={directorAPI} options={options}/> : <>
+          <LegacyVisibility25 registry={registry} residents={residents}/>
+          <Director25 selectedId={selected?.id || ''} identity={identity} registry={registry} callbacks={callbacks} apiRef={directorAPI} retry={retry} options={options}/>
+        </>}
+        {showroom && <ShowroomComposite25 registry={registry}/>}
+        {mountedIds.map(id => products.find(product => product.id === id)).filter(Boolean).map(product => {
           const key = `${galleryKey24(product)}:${attempts[product.id] || 0}`;
           const failure = message => { registry.errors.set(product.id, { identity: key, message }); registry.notify(); };
           return <StageBoundary25 key={key} onError={failure}><Suspense fallback={null}>
-            <StableProductStation25 product={product} station={stations.current.get(product.id)} identity={key} registry={registry} />
+            <StableProductStation25 product={product} station={stations.current.get(product.id)} identity={key} registry={registry} initiallyHidden={carousel}/>
           </Suspense></StageBoundary25>;
         })}
         {onShelfPoster && <ShelfCapture25 products={shelfProducts} registry={registry} allowed={captureAllowed} onPoster={onShelfPoster} />}

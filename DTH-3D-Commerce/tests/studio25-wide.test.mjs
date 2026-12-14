@@ -39,9 +39,12 @@ test('only exact bundled demo render paths qualify; uploaded photos never become
     { ...demo, imageUrl: '/previews/shop-motion/apex-wheels.png' }, { ...demo, presentation3d: { revision: 1 } }]) assert.equal(bundledStill25(product), '');
 });
 
-test('live shelf and All parts consume static frames without a photo fallback (source contract)', async () => {
+test('All parts keeps the existing dialog without an appended family grid or footer (source contract)', async () => {
   const source = await readFile(new URL('../frontend/src/experience/spatial25/StudioSpatial25.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /galleryPoster24|product\.imageUrl|<Canvas/);
-  assert.match(source, /<StudioColorWash25 pageRoot=\{root\} enabled=\{allowed && !blocked && !expanded && !reduced && !policy\.saveData\}/);
-  assert.match(source, /shelfProducts=\{shelfProducts\} onShelfPoster=\{onShelfPoster\}/);
+  assert.doesNotMatch(source, /<StudioColorWash25|gallerySequenceProducts25|sequence\.models/);
+  assert.match(source, /data-statement-intro="true"/);
+  assert.match(source, /const stillSrc = bundledStill25/);
+  assert.match(source, /onOpenCollection=\{/);
+  assert.doesNotMatch(source, /className="dsp25-selection"|className="dsp25-live-end"|shelfProducts=|onShelfPoster=/);
 });

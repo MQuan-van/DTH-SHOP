@@ -1,0 +1,140 @@
+/* Account A route adapter. Shared navigation and reused data views are scoped here. */
+.dth-store[data-account-workspace="true"]{background:#030611;color:#f3f6ff;min-height:100svh;}
+.dth-store[data-account-workspace="true"] .c23-header{background:#050916;color:#f3f6ff;border-color:#7584a333;box-shadow:none;}
+.dth-store[data-account-workspace="true"] .c23-header a,.dth-store[data-account-workspace="true"] .c23-header button{color:inherit;}
+.dth-store[data-account-workspace="true"] .c23-header-actions>button,.dth-store[data-account-workspace="true"] .c23-header-bag{background:#0b1224;border-color:#7584a333;}
+.dth-store[data-account-workspace="true"] .c23-brand-caption{color:#acb9d7;}
+html[data-dth23][data-dth-account-a] .dth-store[data-account-workspace="true"]>header.c23-header.dth-header{background:#050916;color:#f3f6ff;border-color:#7584a333;}
+html[data-dth23][data-dth-account-a] .dth-store[data-account-workspace="true"]>header.c23-header .c23-header-vehicle{background:#0b1224;color:#e2eaff;border:1px solid #7388b44d;}
+html[data-dth23][data-dth-account-a] .dth-store[data-account-workspace="true"]>header.c23-header .c23-header-account{background:#0b1224;color:#e2eaff;border-color:#7388b44d;}
+.dth-account-a-route{width:100%;max-width:none;padding:0;margin:0;}
+.aa-route-loading{background:#030611;color:#f3f6ff;min-height:calc(100svh - var(--dth-one-header-height,88px));padding:10vh 7vw;}
+html[data-dth23] .dth-store[data-account-workspace="true"]>header.c23-header.dth-header{background:#050916;color:#f3f6ff;border-color:#7584a333;}
+.account-integrated.account-a{height:calc(100svh - var(--dth-one-header-height,88px));min-height:700px;}
+.account-a.account-integrated .aa-account-bar{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 4.5vw;min-height:95px;}
+.account-a.account-integrated .aa-account-bar .aa-nav{margin:0;width:auto;gap:32px;}
+.account-a.account-integrated .aa-account-options{font-size:12px;min-height:44px;flex-shrink:0;}
+.account-a.account-integrated .aa-main{margin-top:18px;height:calc(100% - 145px);}
+.account-a.account-integrated .aa-scene-composition{top:100px;height:calc(100% - 155px);}
+.account-a.account-integrated .aa-garage-controls{width:min(44%,500px);display:flex;flex-direction:column;margin-top:28px;max-height:100%;overflow-y:auto;scrollbar-gutter:stable;padding:0 8px 14px 0;}
+.account-a.account-integrated .aa-garage-controls>*{order:0;flex-shrink:0;}
+.account-a.account-integrated .aa-garage-controls .aa-vehicle-title{position:static;inset:auto;}
+.account-a.account-integrated .aa-garage-controls .aa-vehicle-title h2{margin:0;}
+.account-a.account-integrated .aa-garage-controls .aa-vehicle-state{position:static;max-width:none;justify-content:flex-start;margin-top:12px;}
+.account-a.account-integrated .aa-chooser{position:static;inset:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin:20px 0 0;padding:0;}
+.account-a.account-integrated .aa-chooser button{min-width:0;min-height:64px;padding:12px 10px;}
+.account-a.account-integrated .aa-primary-actions,.account-a.account-integrated .aa-vehicle-management{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px;}
+.account-a.account-integrated .aa-primary-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;font-size:13px;text-decoration:none;white-space:normal;text-align:center;}
+.account-a.account-integrated .aa-primary-actions a[aria-disabled="true"]{opacity:.45;}
+.account-a.account-integrated .aa-vehicle-management button{min-height:44px;font-size:12px;padding:10px 14px;}
+.account-a.account-integrated .aa-builds{position:static;inset:auto;width:auto;margin-top:24px;padding:0;}
+.account-a.account-integrated .aa-garage-feedback{margin-top:12px;display:flex;flex-direction:column;gap:8px;color:#acb9d7;font-size:12px;}
+.account-a.account-integrated .aa-garage-feedback:empty{display:none;}
+.account-a.account-integrated .aa-garage-feedback [role="alert"]{color:#ffbfb6;}
+.account-a.account-integrated .aa-shopping-context{font-size:11px;}
+.account-a.account-integrated .aa-previous-preview{position:absolute;z-index:5;right:5vw;top:44%;max-width:32ch;font-size:12px;color:#ffcfbd;background:#0b1224;padding:12px 16px;border-radius:8px;pointer-events:none;}
+.account-a.account-integrated .aa-garage-actions p[role="alert"]{color:#ffbfb6;}
+.account-a.account-integrated .aa-model-tools{bottom:100px;}
+.account-a.account-integrated .aa-inspect-controls button{min-height:44px;font-size:12px;padding:8px 10px;}
+.account-a.account-integrated .aa-product-scope{position:absolute;bottom:12px;left:4.5vw;right:4.5vw;z-index:3;color:#acb9d7;font-size:10px;text-align:right;pointer-events:none;}
+.account-a.account-integrated .aa-profile-facts{max-width:800px;margin:0;}
+.account-a.account-integrated .aa-profile-facts>div{display:flex;justify-content:space-between;gap:28px;padding:20px 0;border-bottom:1px solid var(--aa-line);}
+.account-a.account-integrated .aa-profile-facts dt{color:var(--aa-muted);font-size:13px;}
+.account-a.account-integrated .aa-profile-facts dd{margin:0;font-size:16px;overflow-wrap:anywhere;text-align:right;}
+.account-a.account-integrated .aa-profile-danger{margin-top:44px;}
+.account-a.account-integrated .aa-profile-danger h2{font-size:19px;margin-bottom:10px;}
+.account-a.account-integrated .aa-profile-danger p{color:var(--aa-muted);font-size:13px;max-width:55ch;}
+.account-a.account-integrated .aa-profile-danger button{margin-top:20px;color:#ffbfb6;}
+.account-a.account-integrated .aa-loading{padding:30px 0;color:var(--aa-muted);}
+.account-a.account-integrated .aa-order-search{display:flex;gap:8px;width:55%;max-width:none;}
+.account-a.account-integrated .aa-order-search input{min-width:0;flex:1;}
+.account-a.account-integrated .aa-order-search button{min-height:44px;font-size:12px;padding:8px 12px;}
+.account-a.account-integrated .aa-order-identity small{overflow-wrap:anywhere;}
+.account-a.account-integrated .aa-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;}
+.account-a.account-integrated .aa-pagination span{font-size:12px;color:var(--aa-muted);}
+.account-a.account-integrated .aa-pagination button{font-size:12px;padding:10px 14px;}
+.account-a.account-integrated .aa-receipt-scroll{min-height:0;}
+.account-a.account-integrated .aa-receipt-scroll section{background:transparent;box-shadow:none;border:0;padding:15px 0;color:inherit;}
+.account-a.account-integrated .aa-receipt-scroll h2{font-size:24px;overflow-wrap:anywhere;}
+.account-a.account-integrated .aa-receipt-scroll p,.account-a.account-integrated .aa-receipt-scroll small{color:#acb9d7;}
+.account-a.account-integrated .aa-receipt-scroll li{border-color:#7584a333;}
+.account-a.account-integrated .aa-receipt-scroll a{color:#b8ccff;}
+.account-a.account-integrated .aa-receipt-scroll [data-account-order-action]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 18px;background:#132452;color:#f3f6ff;border:1px solid #7388b44d;border-radius:8px;}
+.account-a.account-integrated .aa-receipt-scroll button{color:#b8ccff;background:#0b1224;border-color:#7584a333;min-height:44px;}
+.account-a.account-integrated .aa-receipt-scroll dl{color:inherit;}
+.account-a.account-integrated .aa-receipt-scroll dt{color:#acb9d7;}
+.account-a.account-integrated .aa-receipt-scroll dd{color:#f3f6ff;}
+.account-a.account-integrated .aa-receipt-scroll [class*="pill"]{background:#132452;color:#d3dfff;}
+.account-a.account-integrated .aa-live-options{top:72px;}
+.account-a.account-integrated .aa-live-options>div{gap:12px;}
+.account-a.account-integrated .aa-live-options strong{font-size:13px;overflow-wrap:anywhere;}
+.account-a.account-integrated .aa-live-options>a{display:block;margin:8px 0 18px;}
+.account-a.account-integrated .aa-live-options>button{width:100%;}
+.account-a.account-integrated .aa-live-options [role="alert"]{color:#ffbfb6;}
+.account-a.account-integrated.is-inbox .aa-section-heading h1{font-size:32px;}
+.account-a.account-integrated.is-inbox .aa-messages{width:100%;max-width:none;top:64px;min-height:0;background:#030611;}
+.account-a.account-integrated .aa-messages .dth-chat{display:flex;flex:1;flex-direction:column;min-height:0;background:transparent;color:#f3f6ff;font-family:inherit;}
+.account-a.account-integrated .dth-chat-messages{min-height:100px;flex:1;max-height:none;background:transparent;border-color:#7388b44d;}
+.account-a.account-integrated .dth-chat-empty,.account-a.account-integrated .dth-chat-empty h3{color:#f3f6ff;}
+.account-a.account-integrated .dth-chat-empty p{color:#acb9d7;}
+.account-a.account-integrated .dth-chat-empty-icon{display:none;}
+.account-a.account-integrated .dth-chat-actions .dth-chat-attach{background:#132452;color:#f3f6ff;border-color:#7388b44d;}
+.account-a.account-integrated .dth-chat-composer{background:#0b1224;border:1px solid #7388b44d;border-radius:8px;}
+.account-a.account-integrated .dth-chat-composer textarea{background:transparent;color:#f3f6ff;font-family:inherit;font-size:16px;}
+.account-a.account-integrated .dth-chat-composer textarea::placeholder{color:#acb9d7;}
+.account-a.account-integrated .dth-chat-connection,.account-a.account-integrated .dth-chat-message small,.account-a.account-integrated .dth-chat-actions small{color:#acb9d7;}
+.account-a.account-integrated .dth-chat-bubble{background:#131e36;color:#f3f6ff;}
+.account-a.account-integrated .dth-chat-message[data-own="true"] .dth-chat-bubble{background:#183eaa;}
+.account-a.account-integrated .aa-messages .dth-chat-bubble p{color:#f3f6ff;}
+.account-a.account-integrated .aa-messages .dth-chat-message small{color:#acb9d7;}
+.account-a.account-integrated .dth-chat-actions button{color:#f3f6ff;min-height:44px;}
+.account-a.account-integrated .dth-chat-send{background:#2457ff;}
+.account-a.account-integrated .aa-saved-builds{overflow:auto;overscroll-behavior:contain;padding:0 10px 24px 0;scrollbar-gutter:stable;}
+.account-a.account-integrated .sb236-library{--sb236-ink:#f3f6ff;--sb236-muted:#acb9d7;--sb236-line:var(--aa-line);--sb236-blue:#2457ff;background:transparent;color:#f3f6ff;border:0;padding:0;}
+.account-a.account-integrated .sb236-record{background:transparent;color:#f3f6ff;border:0;border-top:1px solid var(--aa-line);border-radius:0;padding:24px 0;}
+.account-a.account-integrated .sb236-meta,.account-a.account-integrated .sb236-description,.account-a.account-integrated .sb236-price>span{color:#acb9d7;}
+.account-a.account-integrated .sb236-action{background:#0b1224;color:#e2eaff;border-color:#7388b44d;min-height:44px;}
+.account-a.account-integrated .sb236-library .sb236-action:not(.sb236-primary):hover:not(:disabled){background:#142142;color:#f3f6ff;border-color:#8eaeff;}
+.account-a.account-integrated .sb236-primary{background:#2457ff;color:white;border-color:#2457ff;}
+.account-a.account-integrated .sb236-parts li{border-color:var(--aa-line);}
+.account-a.account-integrated .sb236-header{align-items:flex-start;gap:16px;}
+.account-a.account-integrated .sb236-header h2{font-size:22px;}
+.account-a.account-integrated .sb236-library-actions{flex-wrap:wrap;}
+.account-a.account-integrated .sb236-empty{background:transparent;border-color:var(--aa-line);}
+.account-a.account-integrated .sb236-warning,.account-a.account-integrated .sb236-part-status[data-unavailable=true]{color:#ffd0bd;}
+html[data-dth-account-a] .aa22-dialog{background:#0b1224;color:#f3f6ff;border:1px solid #7388b44d;border-radius:12px;width:min(560px,calc(100% - 32px));padding:28px;}
+html[data-dth-account-a] .aa22-dialog::backdrop{background:#020617c9;}
+html[data-dth-account-a] .aa22-dialog header{display:flex;justify-content:space-between;gap:20px;margin-bottom:24px;}
+html[data-dth-account-a] .aa22-dialog header h2{font-size:25px;}
+html[data-dth-account-a] .aa22-dialog-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:24px;}
+html[data-dth-account-a] .aa22-dialog button{min-height:44px;padding:10px 16px;border:1px solid #7388b44d;background:#132452;color:#f3f6ff;border-radius:8px;}
+html[data-dth-account-a] .aa22-dialog input{padding:12px;background:#030611;color:white;border:1px solid #7388b44d;width:100%;margin-top:12px;}
+html[data-dth-account-a] .aa22-dialog .aa22-danger{color:#ffbfb6;}
+@media(max-height:800px) and (min-width:761px){.account-integrated.account-a{min-height:650px;}.account-a.account-integrated .aa-account-bar{min-height:76px;}.account-a.account-integrated .aa-main{margin-top:4px;height:calc(100% - 115px);}.account-a.account-integrated .aa-work{top:70px;}.account-a.account-integrated .aa-garage-controls{margin-top:20px;}.account-a.account-integrated .aa-vehicle-title h2{font-size:54px;}}
+@media(max-width:1100px) and (min-width:761px){.account-a.account-integrated .aa-order-search{width:100%;}.account-a.account-integrated .aa-garage-controls{width:46%;}}
+@media(max-width:760px){
+  .account-integrated.account-a{height:auto;min-height:calc(100svh - var(--dth-one-header-height,76px));display:grid;grid-template-columns:minmax(0,1fr);}
+  .account-a.account-integrated .aa-account-bar{grid-row:1;display:block;padding:10px 22px 0;min-height:95px;}
+  .account-a.account-integrated .aa-account-bar .aa-nav{width:100%;gap:0;}
+  .account-a.account-integrated .aa-account-options{position:relative;float:right;margin:4px 0;font-size:11px;min-height:36px;}
+  .account-a.account-integrated .aa-main{grid-row:2;margin-top:24px;height:auto;min-height:0;}
+  .account-a.account-integrated .aa-garage{height:auto;min-height:0;flex:none;}
+  .account-a.account-integrated .aa-garage-controls{width:100%;max-height:none;overflow:visible;margin-top:24px;padding:0;}
+  .account-a.account-integrated .aa-garage-controls .aa-vehicle-title{margin-top:0;}
+  .account-a.account-integrated .aa-scene-composition{grid-row:3;position:relative;inset:auto;width:100%;height:260px;margin:16px 0 0;}
+  .account-a.account-integrated.is-working .aa-scene-composition{position:absolute;top:150px;margin:0;}
+  .account-a.account-integrated .aa-primary-actions a{flex:1;min-width:130px;font-size:12px;}
+  .account-a.account-integrated .aa-vehicle-management button{flex:1;min-width:130px;}
+  .account-a.account-integrated .aa-model-tools{position:static;inset:auto;margin:24px 0 0;width:100%;max-width:none;}
+  .account-a.account-integrated .aa-previous-preview{top:320px;right:24px;max-width:calc(100% - 48px);}
+  .account-a.account-integrated .aa-product-scope{grid-row:4;position:relative;left:auto;right:auto;bottom:auto;text-align:left;margin:20px 24px 0;padding-bottom:20px;}
+  .account-a.account-integrated .aa-profile-facts>div{display:block;padding:18px 0;}
+  .account-a.account-integrated .aa-profile-facts dd{text-align:left;margin-top:7px;font-size:16px;}
+  .account-a.account-integrated .aa-order-search{width:100%;}
+  .account-a.account-integrated .aa-saved-builds{max-height:none;overflow:visible;padding:0;}
+  .account-a.account-integrated .sb236-record{display:block;}
+  .account-a.account-integrated .sb236-record-actions{margin-top:18px;}
+  .account-a.account-integrated .aa-live-options{top:95px;}
+  .account-a.account-integrated .aa-messages{min-height:570px;height:calc(100svh - 230px);}
+  .account-a.account-integrated.is-inbox .aa-messages{position:relative;inset:auto;min-height:0;height:calc(100dvh - 250px);margin-top:24px;}
+}

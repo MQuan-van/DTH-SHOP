@@ -1,0 +1,1 @@
+[{"wait":2000},{"wait":2000},{"click":".aa-settings"},{"click":".aa-demo-tools label:last-of-type input"},{"click":".aa-demo-tools .aa-icon-button"},{"wait":1000}]

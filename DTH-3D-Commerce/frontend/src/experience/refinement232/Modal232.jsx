@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import './refinement232.css';
 
 /** Native modal gives top-layer rendering, inert background and keyboard focus containment. */
-export default function Modal232({ title, children, onDismiss, className = '', returnTo, label = 'Close dialog' }) {
+export default function Modal232({ title, children, onDismiss, onDismissStart, className = '', returnTo, label = 'Close dialog' }) {
   const el = useRef(null), closeButton = useRef(null), done = useRef(onDismiss), closing = useRef(false), id = useId();
   done.current = onDismiss;
   useEffect(() => {
@@ -29,6 +29,7 @@ export default function Modal232({ title, children, onDismiss, className = '', r
   function dismiss() {
     if (closing.current) return;
     closing.current = true;
+    onDismissStart?.();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done.current(); return; }
     gsap.to(el.current, { opacity: 0, y: 8, scale: .985, duration: .14, ease: 'power2.in', overwrite: true, onComplete: () => done.current() });
   }

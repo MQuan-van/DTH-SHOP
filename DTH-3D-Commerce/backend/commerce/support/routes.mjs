@@ -1,12 +1,14 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { InputError } from '../../../shared/domain.mjs';
-import { CHAT_LIMITS, chatId, messageInput, pageNumber, sequence, searchText, literalPattern } from '../../../shared/support.mjs';
+import { CHAT_LIMITS, chatId, messageInput, pageNumber, sequence, searchText } from '../../../shared/support.mjs';
+import { inboxBucket, conversationReplyState } from '../../../shared/support-inbox.mjs';
 import { User, Order, Vehicle } from '../models.mjs';
 import { digest } from '../security.mjs';
 import { Conversation, Message, messageView } from './models.mjs';
 import { normalizeChatImage } from './images.mjs';
 import { createSupportHub } from './hub.mjs';
+import { inboxPipeline, inboxPage } from './inbox.mjs';
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 export const isChatMessageRequest = req => req.method === 'POST' && /^\/api\/shop\/chat\/conversations\/[a-f0-9-]{36}\/messages\/?$/i.test(req.path);
 export function installSupport(router, { authenticated, admin, sessionFor, origins }) {
@@ -40,11 +42,13 @@ export function installSupport(router, { authenticated, admin, sessionFor, origi
     return c;
   }
   async function view(c, role) {
-    const [user, unread] = await Promise.all([
+    const [user, unread, lastCustomer, lastAdmin] = await Promise.all([
       User.findById(c.customerId).select('email savedVehicleId').lean(),
       Message.countDocuments({conversationId:c.id, senderRole:role==='admin'?'customer':'admin',seq:{$gt:role==='admin'?c.staffReadSeq:c.customerReadSeq}}),
+      c.replyState ? null : Message.findOne({conversationId:c.id,senderRole:'customer'}).sort({seq:-1}).select('seq').lean(),
+      c.replyState ? null : Message.findOne({conversationId:c.id,senderRole:'admin'}).sort({seq:-1}).select('seq').lean(),
     ]);
-    return {id:c.id,status:c.status,customerReadSeq:c.customerReadSeq,staffReadSeq:c.staffReadSeq,lastMessageSeq:c.lastMessageSeq,
+    return {id:c.id,status:c.status,replyState:c.replyState || conversationReplyState(c.status,lastCustomer?.seq,lastAdmin?.seq),customerReadSeq:c.customerReadSeq,staffReadSeq:c.staffReadSeq,lastMessageSeq:c.lastMessageSeq,
       lastPreview:c.lastPreview,lastMessageAt:c.lastMessageAt,updatedAt:c.updatedAt,unread,
       ...(role==='admin'?{customer:{id:String(c.customerId),email:user?.email||'Deleted account',savedVehicleId:user?.savedVehicleId||''}}:{})};
   }
@@ -54,11 +58,12 @@ export function installSupport(router, { authenticated, admin, sessionFor, origi
   });
   router.get('/chat/conversations', authenticated, asyncRoute(async(req,res)=>{
     const role=req.auth.user.role, page=pageNumber(req.query.page), q=searchText(req.query.q);
-    const query=role==='admin'?{}:{customerId:req.auth.user._id};
-    if (role==='admin' && req.query.status) { if(!['open','resolved'].includes(req.query.status)) throw new InputError('Invalid status.'); query.status=req.query.status; }
-    if(role==='admin' && q){ const users=await User.find({email:{$regex:literalPattern(q),$options:'i'}}).select('_id').limit(100).lean(); query.customerId={$in:users.map(u=>u._id)}; }
-    const [total,rows]=await Promise.all([Conversation.countDocuments(query),Conversation.find(query).sort({lastMessageAt:-1,updatedAt:-1,_id:-1}).skip((page-1)*30).limit(30).lean()]);
-    res.json({data:await Promise.all(rows.map(c=>view(c,role))),total,page,pageSize:30});
+    const bucket=inboxBucket(req.query.bucket);
+    const status=role==='admin'?req.query.status:undefined;
+    if (status && !['open','resolved'].includes(status)) throw new InputError('Invalid status.');
+    const result=await Conversation.aggregate(inboxPipeline({role,customerId:req.auth.user._id,q,status,bucket,page},{users:User.collection.name,messages:Message.collection.name}));
+    const response=inboxPage(result,page);
+    res.json({...response,data:await Promise.all(response.data.map(c=>view(c,role)))});
   }));
   router.post('/chat/conversations',authenticated,writes,asyncRoute(async(req,res)=>{
     if(req.auth.user.role==='admin') throw new InputError('Select a customer conversation from Inbox.',403);
@@ -83,7 +88,7 @@ export function installSupport(router, { authenticated, admin, sessionFor, origi
     const requestHash=digest(JSON.stringify({text:input.text,image:input.image}));
     const key={conversationId:c.id,senderId,clientId:input.clientId};
     async function existing(){const old=await Message.findOne(key).select('+requestHash').lean();if(old && old.requestHash!==requestHash)throw new InputError('This send key belongs to a different message.',409);return old;}
-    const old=await existing(); if(old)return res.json({data:messageView(old)});
+    const old=await existing(); if(old)return res.json({data:messageView(old),conversation:await view(c,senderRole)});
     const today=new Date(Date.now()-86400000);
     if(await Message.countDocuments({senderId,createdAt:{$gte:today}})>=1000)throw new InputError('Daily demo message limit reached.',429);
     if(input.image && await Message.countDocuments({senderId,createdAt:{$gte:today},'image.mime':{$exists:true}})>=50)throw new InputError('Daily demo image limit reached.',429);
@@ -99,7 +104,8 @@ export function installSupport(router, { authenticated, admin, sessionFor, origi
       await Conversation.updateOne({id:c.id,lastMessageSeq:{$lt:saved.seq}},{$set:{status:'open',lastMessageSeq:saved.seq,lastMessageAt:saved.createdAt,lastPreview:input.text.slice(0,140)||(image?'Image':'')}});
       return saved;
     });
-    res.status(201).json({data:messageView(result)});
+    const current=await Conversation.findOne({id:c.id}).lean();
+    res.status(201).json({data:messageView(result),conversation:await view(current,senderRole)});
     void hub.publish(c.customerId,'change',{conversationId:c.id});
     void hub.publish(c.customerId,'typing',{conversationId:c.id,role:senderRole,active:false});
   }));

@@ -1,0 +1,42 @@
+/* Integration only: preserve the existing intro runway and Canvas geometry. */
+.dsp25[data-showroom='true'] { background: var(--showroom-floor, #dbeaff); }
+.dsp25[data-showroom='true'] .dsp25-hero { isolation: isolate; }
+.dsp25[data-showroom='true'] .dsp25-hero .dsp25-canvas { z-index: 2; inset: 0; width: 100%; height: 100%; }
+.dsp25[data-showroom='true'] .dsp25-stage-halo { display: none; }
+.dsp25[data-showroom='true'] .showroom25 > :not(.showroom25-announcement) { opacity: var(--gallery-studio, 1); }
+.dsp25[data-showroom='true'] .showroom25 > .showroom25-dot-grid { opacity: calc(var(--gallery-studio, 1) * .32); }
+.dsp25[data-statement-intro='true'] .showroom25 > :not(.showroom25-announcement) { translate: 0 calc((1 - var(--gallery-studio, 0)) * var(--studio-viewport-height, 100dvh)); }
+@media (prefers-reduced-motion: reduce) { .dsp25[data-statement-intro='true'] .showroom25 > :not(.showroom25-announcement) { translate: none; } }
+.dsp25[data-showroom='true'] .dsp25-motion-hint { opacity: calc(1 - var(--gallery-studio, 0)); }
+.dsp25[data-showroom='true'] .dsp25-showroom-drag {
+  position: absolute; inset: 0 0 36%; z-index: 3;
+  pointer-events: none; touch-action: pan-y pinch-zoom; user-select: none;
+}
+.dsp25[data-showroom='true'] .dsp25-showroom-drag[data-enabled='true'] { pointer-events: auto; cursor: grab; }
+.dsp25[data-showroom='true'] .dsp25-showroom-drag[data-enabled='true']:active { cursor: grabbing; }
+.dsp25[data-showroom='true'] .dsp25-tools {
+  inset: 58% auto auto 7%; z-index: 6; justify-content: flex-start; max-width: 80%; flex-wrap: wrap;
+}
+.dsp25[data-showroom='true'] .dsp25-tools button { background: #e9f4ffa8; color: #102c49; }
+/* Override the old mobile bottom anchor as well as its top anchor; retaining
+   both stretches the toolbar across the model and details panel. */
+.dsp25[data-showroom='true'][data-live='true'][data-gallery-interactive='true'] .dsp25-hero[data-inspect='true']:not([data-expanded='true']) .dsp25-tools {
+  inset: var(--showroom-toolbar-top, 70%) 22px auto;
+  min-height: 44px; max-width: none; padding: 0;
+  background: none; border-radius: 0; justify-content: center;
+}
+.dsp25[data-showroom='true'] .showroom25[data-inspect='true'] :is(.showroom25-navigation, .showroom25-playback) { visibility: hidden; pointer-events: none; }
+.dsp25[data-showroom='true'] .dsp25-expand { top: 84px; right: 4.5%; z-index: 6; color: #fff; }
+.dsp25[data-showroom='true'] .dsp25-showroom-error {
+  position: absolute; top: 54%; inset-inline: 16%; z-index: 7; margin: 0; padding: 12px 16px;
+  display: flex; justify-content: center; align-items: center; gap: 14px;
+  font-size: 12px; color: #f4f7ff; background: #061635ee;
+}
+.dsp25[data-showroom='true'] .dsp25-showroom-error button { min-height: 44px; padding: 8px 12px; border: 1px solid #c2d8ff; background: none; color: inherit; flex: 0 0 auto; }
+.dsp25[data-showroom='true'] .dsp25-hero[data-expanded='true'] .showroom25 > * { visibility: hidden; }
+.dsp25[data-showroom='true'] .dsp25-hero[data-expanded='true'] .dsp25-tools { inset: auto 16px 18px; justify-content: center; max-width: none; }
+@media (max-width: 760px) {
+  .dsp25[data-showroom='true'] .dsp25-tools { inset: 54% 16px auto; max-width: none; gap: 5px; }
+  .dsp25[data-showroom='true'] .dsp25-showroom-error { inset-inline: 16px; top: 48%; font-size: 11px; }
+  .dsp25[data-showroom='true'] .dsp25-expand { top: 87px; right: 20px; }
+}

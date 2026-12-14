@@ -1,5 +1,7 @@
 import { CATEGORY_LABELS as categoryNames } from '../../../shared/categories.mjs';
 import DTHNavigation22A from '../experience/commerce23/DTHNavigation23';
+import StudioTerminalNavigation25 from '../experience/spatial25/StudioTerminalNavigation25.jsx';
+import { isTerminalStudio25 } from '../experience/spatial25/terminalMenu25.logic.mjs';
 // DTH ACCESS181 — login gate before storefront catalog rendering.
 import AccessBoundary181 from '../experience/access181/AccessBoundary181';
 import TransitionRoutes from '../experience/journey/TransitionRoutes';
@@ -10,20 +12,26 @@ import AccountPage from './account/AccountPage';
 import CheckoutPage from './checkout/CheckoutPage.jsx';
 import { ConfirmationSeal } from './account/AccountMotion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, Outlet, Route, Routes, useLocation, useMatch, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, filterProducts, fitment, formatMoney,normalizeItems, quoteOrder } from '../../../shared/domain.mjs';
 import { PREVIEW, FLOW, createOrder, saveProduct, loadAdminProducts, loadOrder } from './api';
 import { StoreProvider, useStore } from './useStore';
 import CartDrawer from './cart/CartDrawer';
 import FullCartPage from './cart/page/FullCartPage';
 import './store.css';
+import './commerce-surface253.css';
+import { useShopReturnScroll253 } from './catalog/useShopReturnScroll253';
 import Icon from './components/StoreIcon.jsx';
 import ProductCard from './components/ProductCard.jsx';
 import HomePage from './home/HomePage.jsx';
 import ShopPage from './discovery174/DiscoveryPage';
 import ProductImage from './catalog/components/ProductImage';
 import ProductDecisionPage from './product/ProductDecisionPage';
-const StoryPage = lazy(() => import('../experience/story/StoryPage'));
+import { productReturn } from './product/productDecision.logic.mjs';
+import { orderStatusLabel } from '../../../shared/order-status.mjs';
+import { orderPaymentSummary, preferOrderSnapshot } from './account/orderPayment.mjs';
+import OrderPaymentBuildPanel from './orders/OrderPaymentBuildPanel.jsx';
+const StoryPage = lazy(() => import('../experience/commerce23/Story23.jsx'));
 const AIAssetStudio = lazy(() => import('../experience/admin/ai-assets/AIAssetStudio.jsx'));
 const Viewer3D = lazy(() => import('./Viewer3D'));
 
@@ -38,21 +46,34 @@ function VehiclePicker({ onClose }) { return <NVXPicker onClose={onClose} />; }
 
 function Shell() {
   const store = useStore(), location = useLocation();
+  const productPage = useMatch('/products/:slug');
+  const shopMode = new URLSearchParams(location.search).get('mode');
+  const commerceSurface = Boolean(productPage || location.pathname === '/shop' && shopMode !== 'build' && shopMode !== 'explore');
+  const terminalStudio = isTerminalStudio25(location.pathname, location.search);
+  const accountRoute = location.pathname === '/account';
+  const orderBuildRoute = location.pathname === '/shop' && new URLSearchParams(location.search).has('orderBuild');
+  const catalogIndependent = accountRoute || orderBuildRoute || location.pathname === '/order-complete';
+  const accountWorkspace = accountRoute && !!store.user && new URLSearchParams(location.search).get('account') !== 'classic';
   const [vehicleOpen, setVehicleOpen] = useState(false);
   const vehicle = store.data.vehicles.find(v => v.id === store.vehicleId);
   const count = store.bag.reduce((n, i) => n + i.quantity, 0);
   useLayoutEffect(() => { document.documentElement.dataset.dthStore = 'true'; return () => { delete document.documentElement.dataset.dthStore; }; }, []);
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); document.title = 'DTH — The 3D Parts Studio'; }, [location.pathname]);
-  return <div className="dth-store">
+  useShopReturnScroll253(location, store.getIdentityEpoch());
+  useEffect(() => { document.title = 'DTH — The 3D Parts Studio'; }, [location.pathname]);
+  return <div className={`dth-store${commerceSurface ? ' s253-commerce' : ''}`} data-terminal-studio={terminalStudio || undefined} data-account-workspace={accountWorkspace || undefined}>
     <a className="dth-skip" href="#dth-content">Skip to content</a>
-    <div className="dth-demo-banner">FYP DEMONSTRATOR <span>Illustrative 3D assets · Synthetic fitment · No real payments</span><b data-flow={FLOW}>{FLOW ? 'FLOW DEMO / NO DATABASE' : PREVIEW ? 'LOCAL PREVIEW' : 'MONGODB / API MODE'}</b></div>
+    {!productPage && !terminalStudio && !accountWorkspace && <div className="dth-demo-banner">FYP DEMONSTRATOR <span>Illustrative 3D assets · Synthetic fitment · No real payments</span><b data-flow={FLOW}>{FLOW ? 'FLOW DEMO / NO DATABASE' : PREVIEW ? 'LOCAL PREVIEW' : 'MONGODB / API MODE'}</b></div>}
     {/* DTH-ONE-22A:HEADER */}
-    <DTHNavigation22A vehicle={vehicle} count={count} disabled={store.loading || !!store.error}
-      onChooseVehicle={() => setVehicleOpen(true)} openCart={store.openCart} />
+    {terminalStudio ? <StudioTerminalNavigation25 vehicle={vehicle} count={count} user={store.user} authLoading={store.authLoading} authError={store.authError}
+      disabled={store.loading || !!store.error} onChooseVehicle={() => setVehicleOpen(true)} openCart={store.openCart} />
+      : <DTHNavigation22A vehicle={vehicle} count={count} disabled={store.loading || !!store.error}
+        onChooseVehicle={() => setVehicleOpen(true)} openCart={store.openCart} />}
     <main id="dth-content" tabIndex={-1}>
-      {store.loading ? <div className="dth-empty">Loading the studio…</div> : store.error ? <div className="dth-empty"><h1>We could not load the store.</h1><p role="alert">{store.error}</p><button className="dth-button dth-primary" onClick={store.refresh}>Try again</button><p>Check the API, MongoDB and the seed step. API mode never silently switches to preview data.</p></div> : <Outlet context={{ chooseVehicle: () => setVehicleOpen(true) }} />}
+      {store.loading && !catalogIndependent ? <div className="dth-empty">Loading the studio…</div> : store.error && !catalogIndependent ? <div className="dth-empty"><h1>We could not load the store.</h1><p role="alert">{store.error}</p><button className="dth-button dth-primary" onClick={store.refresh}>Try again</button><p>Check the API and MongoDB. API mode never silently switches to preview data.</p></div> : <Outlet context={{ chooseVehicle: () => setVehicleOpen(true) }} />}
     </main>
-    <footer className="dth-footer p24-footer"><div className="p24-footer-top"><Link to="/" className="dth-footer-brand">DTH<span> / PARTS STUDIO</span></Link><nav className="p24-footer-links" aria-label="Footer navigation"><Link to="/shop?mode=build">Build your NVX</Link><Link to="/shop">Shop parts</Link><Link to="/story">The riders</Link></nav></div><p>Inspect the detail. Find your next part.</p><div><span>COMP1682 · Final Year Project</span><span>Demo models are not installation guidance.</span></div></footer>
+    {!terminalStudio && !accountWorkspace && <footer className="dth-footer p24-footer"><div className="p24-footer-top"><Link to="/" className="dth-footer-brand">DTH<span> / PARTS STUDIO</span></Link><nav className="p24-footer-links" aria-label="Footer navigation"><Link to="/shop?mode=build">Build your NVX</Link><Link to="/shop">Shop parts</Link><Link to="/story">The riders</Link></nav></div>
+      {productPage ? <p>Prices and stock are indicative. No payments or shipping.</p> : <><p>Inspect the detail. Find your next part.</p><div><span>COMP1682 · Final Year Project</span><span>Demo models are not installation guidance.</span></div></>}
+    </footer>}
     <div className={`dth-toast ${store.notice ? 'is-visible' : ''}`} role="status" aria-live="polite">{store.notice}</div>
     {vehicleOpen && <VehiclePicker onClose={() => setVehicleOpen(false)} />}
     <CartDrawer />
@@ -79,6 +100,8 @@ function Catalog() {
 function Product() {
   const { slug } = useParams();
   const { data } = useStore();
+  const { state } = useLocation();
+  const origin = productReturn(state);
 
   const product = data.products.find(
     item => item.slug === slug && item.active !== false
@@ -90,7 +113,11 @@ function Product() {
       product={product}
     />
   ) : (
-    <NotFound />
+    <div className="dth-empty">
+      <h1>This part of the studio is empty.</h1>
+      <p>This product is missing or no longer listed in the catalog.</p>
+      <Link className="dth-button dth-primary" to={origin.href}>{origin.label}</Link>
+    </div>
   );
 }
 
@@ -1130,7 +1157,8 @@ function ProductDetails({ product }) {
     const [result, setResult] = useState(null);
     const [attempt, setAttempt] = useState(0);
 
-    const requestKey = `${store.user?.id || ''}:${id}`;
+    const identity = store.getIdentityEpoch();
+    const requestKey = `${store.user?.id || ''}:${identity}:${id}`;
 
     useEffect(() => {
       if (
@@ -1147,12 +1175,12 @@ function ProductDetails({ product }) {
 
       loadOrder(id)
         .then(order => {
-          if (live) {
-            setResult({ key: requestKey, order });
+          if (live && store.getIdentityEpoch() === identity && order.id === id) {
+            setResult(previous => ({ key: requestKey, order: preferOrderSnapshot(previous?.key === requestKey ? previous.order : null, order) }));
           }
         })
         .catch(e => {
-          if (live) {
+          if (live && store.getIdentityEpoch() === identity) {
             setResult({
               key: requestKey,
               error: e.message,
@@ -1173,13 +1201,8 @@ function ProductDetails({ product }) {
     const current =
       result?.key === requestKey ? result : null;
 
-    const order = PREVIEW
-      ? (
-          store.lastOrder?.id === id
-            ? store.lastOrder
-            : null
-        )
-      : current?.order;
+    const justConfirmed = store.lastOrder?.id === id ? store.lastOrder : null;
+    const order = current?.order || justConfirmed;
 
     if (!PREVIEW && store.authLoading) {
       return <div className="dth-empty">Checking account…</div>;
@@ -1203,12 +1226,12 @@ function ProductDetails({ product }) {
               ? 'Local preview results do not survive a full page reload.'
               : 'Choose a saved order from your account.'}
           </p>
-          <Link to="/shop">Back to parts</Link>
+          <Link to={PREVIEW ? '/shop' : '/account?view=orders'}>{PREVIEW ? 'Back to parts' : 'View my orders'}</Link>
         </div>
       );
     }
 
-    if (current?.error) {
+    if (current?.error && !order) {
       return (
         <div className="dth-empty">
           <h1>Could not load this order.</h1>
@@ -1221,7 +1244,7 @@ function ProductDetails({ product }) {
             Try again
           </button>
 
-          <Link to="/account">View account</Link>
+          <Link to="/account?view=orders">View my orders</Link>
         </div>
       );
     }
@@ -1242,15 +1265,16 @@ function ProductDetails({ product }) {
             : (FLOW ? 'FLOW DEMO RECEIPT' : 'SAVED SIMULATED ORDER')}
         </p>
 
-        <ConfirmationSeal />
-      <h1>Your demo order is confirmed.</h1>
+        {order.status !== 'demo-cancelled' && <ConfirmationSeal />}
+      <h1>{order.status === 'demo-cancelled' ? 'Your demo order was cancelled.' : order.commerce ? 'DTH received your test order.' : order.status === 'demo-confirmed' ? 'Your demo order is confirmed.' : 'Your demo order is saved.'}</h1>
         <p>
-          No money was charged.
+          No real money was charged.
           No physical products will be shipped.
         </p>
+        {current?.error && <div role="alert"><p>The latest order could not be retrieved. Showing your last confirmed receipt.</p><button type="button" className="dth-button dth-ghost" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
 
         <div className="dth-receipt-meta">
-          <strong>{order.id}</strong>
+          <strong translate="no">{order.id}</strong>
 
           <span>
             {new Date(order.createdAt).toLocaleString('vi-VN')}
@@ -1259,47 +1283,41 @@ function ProductDetails({ product }) {
           <span>
             {PREVIEW
               ? 'Not saved to a server'
-              : (FLOW ? 'Demo data in this tab only — not MongoDB' : 'Loaded from your account')}
+              : (FLOW ? 'Demo data in this tab only — not MongoDB' : 'Saved to your account')}
           </span>
+          <span>Order: {PREVIEW ? 'Local preview' : FLOW ? 'Flow demo' : orderStatusLabel(order.status)}</span>
+          <span>Payment: {orderPaymentSummary(order).status}</span>
         </div>
 
         {order.checkout && <div className="dth-receipt-meta" aria-label="Demo checkout details">
           <strong>{order.checkout.recipientName}</strong>
           <span>{order.checkout.email} · {order.checkout.phone}</span>
           <span>{order.checkout.addressLine} · {order.checkout.city}</span>
-          <span>Demo pay on delivery · No real shipment</span>
+          <span>{order.commerce?.schemaVersion === 2 ? 'Deposit first · Bring your bike and order code to the shop · No appointment' : order.commerce ? 'Backend-verified test payment · No real shipment' : 'Demo pay on delivery · No real shipment'}</span>
         </div>}
 
-        <ul className="dth-receipt-lines">
-          {order.lines.map(line => {
-            const vehicle = store.data.vehicles.find(
-              v => v.id === line.vehicleId
-            );
-
-            return (
-              <li key={`${line.productId}:${line.vehicleId}`}>
-                <div>
-                  <h2>{line.name}</h2>
-                  <p>
-                    {line.vehicleLabel || (vehicle
-                      ? `${nvxVehicleLabel(vehicle)}`
-                      : line.vehicleId)}
-                  </p>
-                  <small>
-                    {line.quantity} × {formatMoney(line.unitPrice)}
-                  </small>
-                </div>
-
-                <strong>{formatMoney(line.lineTotal)}</strong>
-              </li>
-            );
-          })}
+        <ul className="dth-receipt-lines" aria-label="Ordered parts">
+          {order.lines.map(line => (
+            <li key={`${line.productId}:${line.vehicleId}`}>
+              <div>
+                <h2>{line.name}</h2>
+                <p>{line.vehicleLabel || line.vehicleId}</p>
+                <small>{line.quantity} × {formatMoney(line.unitPrice)}</small>
+              </div>
+              <strong>{formatMoney(line.lineTotal)}</strong>
+            </li>
+          ))}
         </ul>
 
         <p className="dth-receipt-total">
-          <span>Demo total</span>
-          <strong>{formatMoney(order.total)}</strong>
+          <span>{order.commerce?.schemaVersion === 2 ? (order.commerce.quote.accepted.laborFinalized ? 'Current accepted quote total' : 'Accepted parts quote · Labor pending') : 'Demo total'}</span>
+          <strong>{formatMoney(order.commerce?.schemaVersion === 2 ? order.commerce.quote.accepted.total : order.total)}</strong>
         </p>
+
+        <OrderPaymentBuildPanel order={order} onRefresh={() => setAttempt(value => value + 1)} onOrderChanged={next => {
+          if (next?.id === id && store.getIdentityEpoch() === identity) setResult(previous => ({ key: requestKey,
+            order: preferOrderSnapshot(previous?.key === requestKey ? previous.order : order, next) }));
+        }} />
 
         <div className="dth-receipt-actions">
           <Link className="dth-button dth-primary" to="/shop">
@@ -1307,8 +1325,8 @@ function ProductDetails({ product }) {
           </Link>
 
           {!PREVIEW && (
-            <Link className="dth-button dth-ghost" to="/account">
-              View my orders
+            <Link className="dth-button dth-ghost" to={`/account?view=orders&order=${encodeURIComponent(order.id)}`}>
+              View order in Account
             </Link>
           )}
         </div>

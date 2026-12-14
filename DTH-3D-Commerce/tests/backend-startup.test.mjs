@@ -48,6 +48,40 @@ test('startup diagnostics do not disclose raw error messages, URIs or credential
   assert.doesNotMatch(text, /private-|mongodb|example\.test/);
 });
 
+test('Mongo network diagnostics recognize a wrapped TLS handshake failure', () => {
+  const error = new Error('mongodb+srv://private-user:private-password@example.test/db', {
+    cause: Object.assign(new Error('Client network socket disconnected before secure TLS connection was established'), {
+      code: 'ECONNRESET',
+    }),
+  });
+  error.name = 'MongoNetworkError';
+  const diagnostic = startupFailure(error, 'MongoDB connection');
+  assert.match(diagnostic, /\(MongoNetworkError, ECONNRESET\).*TLS handshake failed/);
+  assert.doesNotMatch(diagnostic, /private-|example\.test/);
+});
+
+test('Mongo server selection reports allowlisted topology errors without disclosing connection details', () => {
+  const cases = [
+    ['ERR_TLS_CERT_ALTNAME_INVALID', /TLS certificate verification failed/],
+    ['ETIMEDOUT', /network path is unreachable or timed out/],
+    ['ENOTFOUND', /hostname could not be resolved/],
+  ];
+  for (const [code, hint] of cases) {
+    const cause = Object.assign(new Error(`connect ${code} private-node.example.test:27017`), {code});
+    const error = {
+      name: 'MongooseServerSelectionError',
+      reason: {servers: new Map([
+        ['private-node1.example.test:27017', {error: {code: 'PRIVATE_TOKEN'}}],
+        ['private-node2.example.test:27017', {error: new Error('Network error', {cause})}],
+      ])},
+    };
+    const diagnostic = startupFailure(error, 'MongoDB connection');
+    assert.ok(diagnostic.includes(`(MongooseServerSelectionError, ${code})`));
+    assert.match(diagnostic, hint);
+    assert.doesNotMatch(diagnostic, /PRIVATE_TOKEN|private-node|example\.test|27017/);
+  }
+});
+
 test('listen/auth/index/production/selection failures have distinct safe hints', () => {
   assert.match(startupFailure({name:'Error',code:'EADDRINUSE'}, 'HTTP listen'), /HTTP listen.*port is already in use/);
   assert.match(startupFailure({name:'MongoServerError',code:18}), /authentication failed/);

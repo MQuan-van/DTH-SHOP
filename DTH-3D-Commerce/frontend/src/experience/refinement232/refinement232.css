@@ -39,7 +39,7 @@ html[data-dth23] .aa22 .aa22-identity span[title]{font-size:12px;line-height:1.5
 .r232-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 .r232-dialog .r232-close:hover{background:#c0e9f11a}
 .r232-confirm-product{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:24px;margin:25px 0}
-.r232-confirm-art{height:158px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#426371,#193442 80%);padding:12px;overflow:hidden}
+.r232-confirm-art{position:relative;height:158px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#426371,#193442 80%);padding:12px;overflow:hidden}
 .r232-confirm-art img{height:100%;width:100%;object-fit:contain}
 .r232-confirm-product h3{font-size:24px;line-height:1.2;letter-spacing:-.035em;margin:10px 0 8px;overflow-wrap:anywhere}
 .r232-confirm-product p{font-size:13px;color:#b3cbd6;margin:0 0 12px}

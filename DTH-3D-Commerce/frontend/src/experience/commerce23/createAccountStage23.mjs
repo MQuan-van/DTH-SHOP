@@ -1,5 +1,4 @@
-// Fork of the existing NVX renderer, isolated to Account. Original Build/Studio renderer stays untouched.
-import { accountPose23 as cameraPose22A, mixPose23 as interpolatePose22A } from './spatial23.logic.mjs';
+import { accountPose23, fitBox23 } from './spatial23.logic.mjs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -8,7 +7,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { NVX_STAGE as CONFIG, publicAsset } from '../../shop/discovery174/nvx3d/nvx3d.config.mjs';
-import { clamp, easeInCubic, easeOutCubic, fitDistance, validateGLB } from '../../shop/discovery174/nvx3d/nvx3d.logic.mjs';
+import { clamp, validateGLB } from '../../shop/discovery174/nvx3d/nvx3d.logic.mjs';
 
 function disposeGLTF(gltf) {
   if (!gltf) return;
@@ -55,7 +54,7 @@ function prepareModel(gltf, spec) {
   orientation.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
   root.add(orientation);
   const dimensions = size.multiplyScalar(scale);
-  return { gltf, root, dimensions, radius: dimensions.length() / 2, spec };
+  return { gltf, root, dimensions, radius: dimensions.length() / 2 };
 }
 
 function createShadow() {
@@ -78,13 +77,12 @@ function createShadow() {
   return { mesh, dispose() { mesh.geometry.dispose(); material.dispose(); texture.dispose(); } };
 }
 
-/** One renderer per mounted Build stage. Selecting a vehicle never recreates it. */
+/** One renderer per mounted Account stage. Selecting a vehicle reuses it. */
 export function createAccountStage23(host, { onStatus = () => {}, compact = false } = {}) {
-  let disposed = false, contextBroken = false, raf = 0, lastTime = 0, dirty = true, inView = true;
-  let motion = true, autoRotate = true, generation = 0, controller = null;
-  let current = null, pending = null, transition = null, desired = null;
-  let lastFit = 0, width = 0, height = 0, status = { phase: 'idle' };
-  let manualHoldUntil = 0, composition = 'overview', interactive = false, cameraMotion = null;
+  let disposed = false, contextBroken = false, raf = 0, dirty = true, inView = true;
+  let motion = true, generation = 0, controller = null;
+  let current = null, desired = null;
+  let width = 0, height = 0, composition = 'overview', interactive = false;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : CONFIG.maxDpr));
   renderer.setClearColor(0x000000, 0);
@@ -107,7 +105,6 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
   controls.minPolarAngle = Math.PI * 0.14;
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.maxTargetRadius = 1.25;
-  controls.autoRotateSpeed = CONFIG.autoRotateSpeed;
   controls.enabled = false;
   controls.enableZoom = false; // Wheel always remains page navigation.
   controls.enablePan = false;
@@ -121,17 +118,19 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
   const shadow = createShadow();
   scene.add(shadow.mesh);
   let environment = null;
+  let room, pmrem;
   try {
-    const room = new RoomEnvironment();
-    const pmrem = new THREE.PMREMGenerator(renderer);
+    room = new RoomEnvironment();
+    pmrem = new THREE.PMREMGenerator(renderer);
     environment = pmrem.fromScene(room, 0.04);
     scene.environment = environment.texture;
     scene.environmentIntensity = 0.8;
-    room.dispose?.();
-    pmrem.dispose();
   } catch (error) {
     // Directional/hemisphere lights still permit inspection if PMREM fails.
     console.warn('[NVX 3D] Studio reflections unavailable:', error);
+  } finally {
+    room?.dispose();
+    pmrem?.dispose();
   }
   const draco = new DRACOLoader().setDecoderPath(publicAsset('decoders/nvx3d/draco/'));
   const ktx2 = new KTX2Loader().setTranscoderPath(publicAsset('decoders/nvx3d/basis/'));
@@ -139,8 +138,7 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
 
   function emit(next) {
     if (disposed) return;
-    status = { ...next, id: desired?.id || null };
-    onStatus(status);
+    onStatus({ ...next, id: desired?.id || null });
   }
   function visible() { return inView && !document.hidden && !disposed && !contextBroken; }
   function request() {
@@ -153,194 +151,110 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
     return { radius: spherical.radius, phi: spherical.phi, theta: spherical.theta, target: controls.target.toArray() };
   }
   function placeCamera(pose) {
-    controls.target.fromArray(pose.target); controls.cursor.copy(controls.target);
+    // Flush damping from the previous drag before positioning a new view.
+    controls.enableDamping = false;
+    controls.update();
+    controls.target.fromArray(pose.target);
+    controls.cursor.copy(controls.target);
     camera.position.copy(controls.target).add(new THREE.Vector3().setFromSphericalCoords(pose.radius, pose.phi, pose.theta));
     camera.lookAt(controls.target);
-  }
-  function finishCamera() {
-    cameraMotion = null; controls.enableDamping = false; controls.update(0); controls.enableDamping = motion;
-    controls.enabled = interactive && !!current && !transition;
-    canvas.style.touchAction = interactive ? 'none' : 'pan-y';
-  }
-  function moveCamera(pose) {
-    controls.autoRotate = false; controls.enabled = false;
-    // Clear stale damping once, before handing camera ownership to the transition.
-    controls.enableDamping = false; controls.update(0);
-    const start = snapshotCamera();
-    if (!motion || !visible()) { placeCamera(pose); finishCamera(); }
-    else cameraMotion = { from: start, to: pose, elapsed: 0, duration: .68 };
+    controls.update();
+    controls.enableDamping = motion;
     request();
   }
-  function advanceCamera(dt) {
-    if (!cameraMotion || !current || transition) return false;
-    const tween = cameraMotion; tween.elapsed += dt;
-    placeCamera(interpolatePose22A(tween.from, tween.to, tween.elapsed / tween.duration));
-    if (tween.elapsed >= tween.duration) finishCamera();
-    return true;
+  function fitForAngle(pose, aspect) {
+    const { x, y, z } = current.dimensions;
+    return fitBox23({ min: [-x / 2, 0, -z / 2], max: [x / 2, y, z / 2], aspect,
+      fov: camera.fov, theta: pose.theta, phi: pose.phi, target: pose.target, padding: 1.13 }).radius;
   }
-  function fit(reset) {
+  function fit(previousAspect) {
     if (!current || !width || !height) return;
-    const pose = cameraPose22A({ radius: current.radius, height: current.dimensions.y, dimensions: current.dimensions.toArray(), aspect: camera.aspect, fov: camera.fov, mode: composition });
+    const pose = accountPose23({ dimensions: current.dimensions.toArray(), aspect: camera.aspect, fov: camera.fov, mode: composition });
     controls.minDistance = Math.max(current.radius * 1.12, pose.radius * .45);
-    controls.maxDistance = pose.radius * 2.6;
-    const previous = snapshotCamera();
-    cameraMotion = null;
-    if (reset || !lastFit) placeCamera(pose);
-    else {
-      previous.radius = clamp(previous.radius * pose.radius / lastFit, interactive ? controls.minDistance : pose.radius, controls.maxDistance);
+    controls.maxDistance = pose.radius * 3;
+    if (previousAspect && interactive) {
+      const previous = snapshotCamera();
+      previous.radius = clamp(previous.radius * fitForAngle(previous, camera.aspect) / fitForAngle(previous, previousAspect),
+        controls.minDistance, controls.maxDistance);
       placeCamera(previous);
+    } else {
+      placeCamera(pose);
     }
-    lastFit = pose.radius; finishCamera(); controls.saveState(); request();
   }
   function resize() {
     if (disposed) return;
     const rect = host.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
-    if (w === width && h === height) return;
+    const w = Math.round(rect.width), h = Math.round(rect.height);
+    if (w < 2 || h < 2 || (w === width && h === height)) return;
+    const previousAspect = width && height ? camera.aspect : 0;
     width = w; height = h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    fit(false);
+    fit(previousAspect);
     request();
   }
   function removeCurrent() {
-    if (!current) return;
-    scene.remove(current.root);
-    disposeGLTF(current.gltf);
+    if (current) {
+      scene.remove(current.root);
+      disposeGLTF(current.gltf);
+    }
     current = null;
     shadow.mesh.visible = false;
     controls.enabled = false;
   }
-  function settleEntry() {
-    if (!current) return;
-    current.root.position.set(0, 0, 0);
-    current.root.rotation.y = 0;
-    current.root.scale.setScalar(1);
-    transition = null;
-    controls.enabled = interactive;
-    shadow.mesh.material.opacity = 1;
-    moveCamera(cameraPose22A({ radius: current.radius, height: current.dimensions.y, dimensions: current.dimensions.toArray(), aspect: camera.aspect, fov: camera.fov, mode: composition }));
-    emit({ phase: 'ready', message: 'Live 3D preview' });
-  }
-  function enterPending() {
-    if (current || transition || !pending || disposed) return;
-    const item = pending;
-    pending = null;
-    if (item.kind !== 'asset') {
-      emit({ phase: item.kind === 'empty' ? 'unavailable' : 'error', message: item.message });
-      request();
-      return;
-    }
-    current = item.asset;
-    scene.add(current.root);
-    shadow.mesh.scale.set(Math.max(current.dimensions.x * 1.6, 2), Math.max(current.dimensions.z * 1.6, 2), 1);
-    shadow.mesh.visible = true;
-    fit(true);
-    if (motion) {
-      const direction = desired.direction;
-      current.root.position.x = direction * 5.5;
-      current.root.rotation.y = direction * 0.9;
-      current.root.scale.setScalar(0.91);
-      transition = { kind: 'enter', elapsed: 0, duration: CONFIG.enterSeconds, direction };
-      emit({ phase: 'transition', message: 'Opening 3D preview' });
-    } else settleEntry();
-    request();
-  }
-  function exitCurrent(direction) {
-    controls.enabled = false;
-    if (!current) { transition = null; return; }
-    if (!motion || !visible()) {
-      transition = null;
-      removeCurrent();
-      return;
-    }
-    transition = {
-      kind: 'exit', elapsed: 0, duration: CONFIG.exitSeconds, direction,
-      x: current.root.position.x, yaw: current.root.rotation.y, scale: current.root.scale.x,
-    };
-  }
-  function advance(dt) {
-    if (!transition || !current) return;
-    const t = transition;
-    t.elapsed += dt;
-    const p = clamp(t.elapsed / t.duration, 0, 1);
-    if (t.kind === 'exit') {
-      const e = easeInCubic(p);
-      current.root.position.x = THREE.MathUtils.lerp(t.x, -t.direction * 5.5, e);
-      current.root.rotation.y = THREE.MathUtils.lerp(t.yaw, -t.direction * 0.9, e);
-      current.root.scale.setScalar(THREE.MathUtils.lerp(t.scale, 0.91, e));
-      shadow.mesh.material.opacity = 1 - e;
-      if (p === 1) { transition = null; removeCurrent(); enterPending(); }
-    } else {
-      const e = easeOutCubic(p);
-      current.root.position.x = t.direction * 5.5 * (1 - e);
-      current.root.rotation.y = t.direction * 0.9 * (1 - e);
-      current.root.scale.setScalar(0.91 + 0.09 * e);
-      shadow.mesh.material.opacity = e;
-      if (p === 1) settleEntry();
-    }
-  }
-  function frame(now) {
+  function frame() {
     raf = 0;
-    if (!visible()) { lastTime = 0; return; }
-    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
-    lastTime = now;
+    if (!visible()) return;
     const wasDirty = dirty;
     dirty = false;
-    const wasTransition = !!transition;
-    advance(dt);
-    const cameraChanged = advanceCamera(dt);
-    controls.autoRotate = !!(current && !transition && !cameraMotion && !cameraChanged && motion && autoRotate && !interactive && now >= manualHoldUntil);
-    const changed = current && !transition && !cameraMotion && !cameraChanged ? controls.update(dt) : false;
+    const changed = current && interactive && controls.update();
     try {
-      if (wasDirty || changed || cameraChanged || wasTransition || controls.autoRotate) renderer.render(scene, camera);
+      if (wasDirty || changed) renderer.render(scene, camera);
     } catch (error) {
-      controls.enabled = false;
-      autoRotate = false;
-      transition = null;
-      emit({ phase: 'error', message: `3D rendering stopped: ${error.message}` });
+      contextBroken = true;
+      syncControls();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      emit({ phase: 'error', fatal: true, message: `3D rendering stopped: ${error.message}` });
       return;
     }
-    // Demand rendering: no permanent RAF loop when paused/offscreen.
-    if (changed || cameraMotion || transition || controls.autoRotate || dirty || (motion && autoRotate && current && !interactive)) request();
+    if (changed || dirty) request();
   }
-  function startInteraction() { cameraMotion = null; manualHoldUntil = performance.now() + 2500; request(); }
-  function endInteraction() { manualHoldUntil = performance.now() + 2500; request(); }
   controls.addEventListener('change', request);
-  controls.addEventListener('start', startInteraction);
-  controls.addEventListener('end', endInteraction);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
-  function onVisibility() { lastTime = 0; if (visible()) request(); else { cancelAnimationFrame(raf); raf = 0; } }
+  function onVisibility() {
+    syncControls();
+    if (visible()) request();
+    else { cancelAnimationFrame(raf); raf = 0; }
+  }
   document.addEventListener('visibilitychange', onVisibility);
   function contextLost(event) {
     event.preventDefault();
     contextBroken = true;
     cancelAnimationFrame(raf); raf = 0;
-    autoRotate = false; controls.enabled = false;
+    syncControls();
     emit({ phase: 'error', fatal: true, message: 'The browser lost the 3D context. Use Retry 3D to recreate it.' });
   }
   canvas.addEventListener('webglcontextlost', contextLost);
 
-  async function select(spec, direction = 1) {
-    if (disposed) return;
-    cameraMotion = null;
+  async function select(spec) {
+    if (disposed || contextBroken) return;
     const ticket = ++generation;
     controller?.abort();
-    controller = new AbortController();
-    const signal = controller.signal;
-    if (pending?.kind === 'asset') disposeGLTF(pending.asset.gltf);
-    pending = null;
-    desired = { ...spec, direction: Math.sign(direction) || 1 };
-    emit({ phase: spec.file ? 'loading' : 'transition', message: spec.file ? `Loading ${spec.label}…` : 'Changing version…' });
-    exitCurrent(desired.direction);
+    desired = spec;
+    removeCurrent();
+    syncControls();
     request();
-    if (!spec.file) {
-      pending = { kind: 'empty', message: `The ${spec.label} 3D model has not been supplied yet.` };
-      enterPending();
+    if (!spec?.file) {
+      emit({ phase: 'unavailable', message: 'A 3D model has not been supplied for this vehicle.' });
       return;
     }
+
+    controller = new AbortController();
+    const signal = controller.signal;
+    emit({ phase: 'loading', message: `Loading ${spec.label}…` });
     const url = publicAsset(spec.file);
     let gltf = null;
     const timeout = setTimeout(() => controller?.signal === signal && controller.abort(), CONFIG.fetchTimeoutMs);
@@ -352,7 +266,7 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
       }
       const bytes = await response.arrayBuffer();
       validateGLB(bytes, CONFIG.maxModelBytes);
-      if (disposed || generation !== ticket) return;
+      if (disposed || contextBroken || generation !== ticket) return;
       clearTimeout(timeout);
       const resourceErrors = [];
       const manager = new THREE.LoadingManager();
@@ -360,55 +274,58 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
       const loader = new GLTFLoader(manager).setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
       gltf = await loader.parseAsync(bytes, new URL('.', new URL(url, window.location.href)).href);
       if (resourceErrors.length) throw new Error(`Missing model resources: ${resourceErrors.join(', ')}`);
-      if (disposed || generation !== ticket) { disposeGLTF(gltf); return; }
-      const asset = prepareModel(gltf, spec);
-      pending = { kind: 'asset', asset };
+      if (disposed || contextBroken || generation !== ticket) { disposeGLTF(gltf); return; }
+      current = prepareModel(gltf, spec);
       gltf = null; // Ownership transfers to the stage, not a global GLTF cache.
-      enterPending();
+      scene.add(current.root);
+      shadow.mesh.scale.set(Math.max(current.dimensions.x * 1.6, 2), Math.max(current.dimensions.z * 1.6, 2), 1);
+      shadow.mesh.visible = true;
+      fit();
+      syncControls();
+      emit({ phase: 'ready', message: 'Live 3D preview' });
+      request();
     } catch (error) {
       if (gltf) disposeGLTF(gltf);
-      if (disposed || generation !== ticket) return;
-      pending = {
-        kind: 'error', message: error.name === 'AbortError'
+      if (disposed || contextBroken || generation !== ticket) return;
+      removeCurrent();
+      emit({
+        phase: 'error', message: error.name === 'AbortError'
           ? 'The model download timed out. Check the file size and server, then retry.'
-          : `${error.message}. Check the GLB path, textures and local decoders.`,
-      };
-      enterPending();
+          : 'Check your connection and try again.',
+      });
+      request();
     } finally { clearTimeout(timeout); }
   }
-  function setOptions(options = {}) {
-    motion = options.motion !== false;
-    autoRotate = options.autoRotate !== false;
-    interactive = options.interactive === true;
-    controls.enabled = interactive && !!current && !transition && !cameraMotion;
-    canvas.style.touchAction = interactive ? 'none' : 'pan-y';
-    if (!motion && cameraMotion) { placeCamera(cameraMotion.to); finishCamera(); }
+  function syncControls() {
+    controls.enabled = interactive && !!current && visible();
+    canvas.style.touchAction = controls.enabled ? 'none' : 'pan-y';
     controls.enableDamping = motion;
-    if (!motion && transition) {
-      if (transition.kind === 'exit') { transition = null; removeCurrent(); enterPending(); }
-      else settleEntry();
-    }
-    if (!transition && current) shadow.mesh.material.opacity = 1;
+  }
+  function setOptions(options = {}) {
+    const reducedDuringDrag = motion && options.motion === false && interactive && current;
+    motion = options.motion !== false;
+    interactive = options.interactive === true;
+    if (reducedDuringDrag) placeCamera(snapshotCamera());
+    syncControls();
     request();
   }
   function setComposition(mode) {
     const next = mode === 'vehicle' ? 'vehicle' : 'overview';
     if (next === composition) return;
     composition = next;
-    if (!current || transition) return;
-    moveCamera(cameraPose22A({ radius: current.radius, height: current.dimensions.y, dimensions: current.dimensions.toArray(), aspect: camera.aspect, fov: camera.fov, mode: composition }));
+    fit();
   }
   function command(name) {
-    if (!current || transition || !['left','right','in','out','reset'].includes(name)) return;
-    manualHoldUntil = performance.now() + 2500;
+    if (!current || disposed || contextBroken) return;
     if (name === 'reset') {
-      moveCamera(cameraPose22A({ radius: current.radius, height: current.dimensions.y, dimensions: current.dimensions.toArray(), aspect: camera.aspect, fov: camera.fov, mode: composition }));
+      fit();
       return;
     }
+    if (!interactive || !['left', 'right', 'in', 'out'].includes(name)) return;
     const pose = snapshotCamera();
     if (name === 'left' || name === 'right') pose.theta += (name === 'left' ? -1 : 1) * Math.PI / 12;
     if (name === 'in' || name === 'out') pose.radius = clamp(pose.radius * (name === 'in' ? .88 : 1.14), controls.minDistance, controls.maxDistance);
-    moveCamera(pose);
+    placeCamera(pose);
   }
   function dispose() {
     if (disposed) return;
@@ -419,11 +336,7 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
     document.removeEventListener('visibilitychange', onVisibility);
     canvas.removeEventListener('webglcontextlost', contextLost);
     controls.removeEventListener('change', request);
-    controls.removeEventListener('start', startInteraction);
-    controls.removeEventListener('end', endInteraction);
     controls.dispose();
-    if (pending?.kind === 'asset') disposeGLTF(pending.asset.gltf);
-    pending = null; transition = null;
     removeCurrent();
     shadow.dispose();
     environment?.dispose();
@@ -435,6 +348,10 @@ export function createAccountStage23(host, { onStatus = () => {}, compact = fals
   resize();
   return {
     select, setOptions, setComposition, command, dispose,
-    setVisible(value) { inView = !!value; onVisibility(); },
+    setVisible(value) {
+      if (inView === !!value) return;
+      inView = !!value;
+      onVisibility();
+    },
   };
 }

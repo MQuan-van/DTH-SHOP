@@ -17,11 +17,14 @@ export default function Support232() {
     authError: store.authError, pathname: location.pathname, identityEpoch: store.getIdentityEpoch?.() });
   const { kind: mode, contextKey } = access;
   const open = supportIsOpen243(access, openedKey), id = supportThread243(access, thread);
+  const accountWorkspace = location.pathname === '/account' && !!store.user && new URLSearchParams(location.search).get('account') !== 'classic';
   const currentContext = useRef(contextKey);
   currentContext.current = contextKey;
   useEffect(() => { setOpenedKey(''); setThread(null); setError(''); setRetry(0); }, [contextKey]);
+  useEffect(() => { if (accountWorkspace) setOpenedKey(''); }, [accountWorkspace]);
   useEffect(() => {
     if (!open || mode !== 'customer') return;
+    if (accountWorkspace) return;
     let alive = true; setError('');
     studioRequest('/chat/conversations', { method: 'POST', body: '{}' }).then(result => {
       if (!alive || currentContext.current !== contextKey) return;
@@ -29,8 +32,9 @@ export default function Support232() {
       setThread({ contextKey, id: result.data.id }); support.refresh();
     }).catch(e => { if (alive && currentContext.current === contextKey) setError(e.message || 'Support is unavailable. Please retry.'); });
     return () => { alive = false; };
-  }, [open, mode, contextKey, retry, support.refresh]);
+  }, [open, mode, contextKey, retry, support.refresh, accountWorkspace]);
   if (!access.visible) return null;
+  if (accountWorkspace) return null;
   const unread = (support.conversations || []).reduce((sum, c) => sum + (Number.isSafeInteger(c.unread) && c.unread > 0 ? c.unread : 0), 0);
   const badge = unread > 0 ? <b aria-label={`${unread} unread messages`}>{Math.min(unread, 99)}{unread > 99 ? '+' : ''}</b> : null;
   const vehicle = store.data.vehicles.find(v => v.id === store.vehicleId);

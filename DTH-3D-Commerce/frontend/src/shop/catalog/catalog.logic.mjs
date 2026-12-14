@@ -72,7 +72,7 @@ export function previewSource(product, useDemoCutouts = true) {
 }
 export function describeFit(product, vehicleId, vehicles) {
   const result = fitment(product, vehicleId, vehicles);
-  const labels = { compatible: 'Fits selected demo vehicle', incompatible: 'No match in demo dataset', unknown: 'Compatibility not established', unselected: 'Select a vehicle to check fit' };
+  const labels = { compatible: 'Catalog match', incompatible: 'No catalog match', unknown: 'Compatibility unknown', unselected: 'Select a vehicle to check fit' };
   return { ...result, label: labels[result.status] || labels.unknown };
 }
 export function clampZoom(value, maximum = 2) {

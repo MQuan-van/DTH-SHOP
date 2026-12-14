@@ -16,6 +16,7 @@ const messageSchema = new Schema({
   image: { mime: String, width: Number, height: Number, bytes: Number, data: { type: Buffer, select: false } },
 }, { timestamps: true, collection: 'store_chat_messages' });
 messageSchema.index({ conversationId: 1, seq: 1 }, { unique: true });
+messageSchema.index({ conversationId: 1, senderRole: 1, seq: -1 });
 messageSchema.index({ conversationId: 1, senderId: 1, clientId: 1 }, { unique: true });
 messageSchema.index({ senderId: 1, createdAt: -1 });
 export const Conversation = mongoose.model('StoreChatConversation', conversationSchema);

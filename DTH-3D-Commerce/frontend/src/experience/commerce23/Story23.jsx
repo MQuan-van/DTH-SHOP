@@ -11,29 +11,45 @@ import { createStoryDirector22S, productLink22S, selectStoryProduct22S } from '.
 import { useStoryMotion22S } from '../story22s/useStoryMotion22S.js';
 import StoryPhoto22S from '../story22s/StoryPhoto22S.jsx';
 import '../story22s/story22s.css';
-import './commerce23.css';
-import './surfaces23.css';
-import '../premium24/studio-story24.css';
+import './story-cinematic242.css';
 
 const StudyScene22S = lazy(() => import('../story22s/StoryStudyScene22S.jsx'));
-const CHAPTERS = Object.freeze([['opening', 'The ride'], ['riders', 'The crew'], ['craft', 'The form'], ['detail', 'The detail'], ['closing', 'Your next']]);
+const CHAPTERS = Object.freeze([
+  ['opening', 'The ride', 's22-opening'], ['riders', 'The crew', 's22-riders'], ['craft', 'The form', 's22-form'],
+  ['detail', 'The detail', 's22-detail'], ['closing', 'Your next', 's22-closing'],
+]);
+const SCENE_LABELS = { loading: 'Preparing 3D', ready: 'Live 3D', error: '3D unavailable', unavailable: '3D unavailable' };
+
+function ChapterMark({ number, children }) {
+  return <p className="s242-mark"><span aria-hidden="true">{number}</span>{children}</p>;
+}
 
 export default function Story23() {
   const store = useStore(), policy = useExperiencePolicy(), covered = useIntroCover();
   const root = useRef(null), study = useRef(null), stage = useRef(null), nav = useRef(null);
   const director = useMemo(createStoryDirector22S, []);
-  const [chapter, setChapter] = useState('opening'), [nearStudy, setNearStudy] = useState(false);
+  const [chapter, setChapter] = useState('opening');
+  const [studyView, setStudyView] = useState('craft');
+  const [nearStudy, setNearStudy] = useState(false);
   const [photoMode, setPhotoMode] = useState('together');
+  const [sceneStatus, setSceneStatus] = useState(null);
   const product = useMemo(() => selectStoryProduct22S(store.data?.products), [store.data?.products]);
+  const modelKey = product ? `${product.id}:${product.modelUrl}` : '';
   const { allow3D, capable } = useStartupWebGL(hasWebGL);
-  const motion = !policy.reduced && !covered;
+  const motion = !policy.reduced && !policy.saveData && !covered;
   useSceneInputGate(director);
-  const onChapter = useCallback(value => setChapter(previous => previous === value ? previous : value), []);
-  const seek = useStoryMotion22S({ root, study, stage, nav, director, enabled: motion, compact: policy.compact, onChapter });
+  const seek = useStoryMotion22S({ root, study, stage, nav, director, enabled: motion, compact: policy.compact, cinematic: true,
+    onChapter: setChapter, onStudyView: setStudyView });
   const enter = useCallback(() => { if (store.user?.id) visitStory(MODE, store.user.id); }, [store.user?.id]);
+  const onSceneStatus = useCallback(phase => {
+    setSceneStatus(previous => previous?.key === modelKey && previous.phase === phase ? previous : { key: modelKey, phase });
+  }, [modelKey]);
+  const phase = product ? (sceneStatus?.key === modelKey ? sceneStatus.phase : 'loading') : store.loading ? 'loading' : 'unavailable';
+
   useEffect(() => { enter(); }, [enter]);
   useEffect(() => {
-    const previous = document.title; document.title = 'Story — DTH';
+    const previous = document.title;
+    document.title = 'Story — DTH';
     return () => { document.title = previous; };
   }, []);
   useEffect(() => {
@@ -43,98 +59,128 @@ export default function Story23() {
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) { setNearStudy(true); observer.disconnect(); }
     }, { rootMargin: '600px 0px' });
-    observer.observe(region); return () => observer.disconnect();
+    observer.observe(region);
+    return () => observer.disconnect();
   }, []);
-  const go = key => event => {
+
+  function chapterLink(key, event) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault(); seek.current(key);
-    // Navigation never captures wheel/touch or traps the user in the Story.
-  };
-  return <article ref={root} className="dth-story22s c23-story p24-story" data-story-version="23.1" data-compact={policy.compact}
-    data-motion={motion ? 'on' : 'off'} aria-label="DTH Story">
-    <nav ref={nav} className="s22-chapter-nav" aria-label="Story chapters">
-      <span className="s22-nav-label">Story</span>
-      <div className="s22-chapter-links">
-        {CHAPTERS.map(([key, label]) => <a key={key} href={`#s22-${key === 'craft' || key === 'detail' ? 'study' : key === 'riders' ? 'riders' : key === 'closing' ? 'closing' : 'opening'}`}
-          onClick={go(key)} aria-current={chapter === key ? 'step' : undefined}>{label}</a>)}
-      </div>
-      <div className="s22-nav-actions">
+    event.preventDefault();
+    seek.current(key, { history: true, focus: true });
+  }
 
-        <Link to="/shop" onClick={enter}>Skip story</Link>
-      </div>
-    </nav>
-
-    <section id="s22-opening" className="s22-opening" aria-labelledby="s22-title">
-      <div className="s22-opening-photo" data-s22-hero-image>
-        <StoryPhoto22S name="lineup" eager sizes="(max-width: 999px) 100vw, 70vw" className="s22-photo-opening" />
-      </div>
-      <div className="s22-opening-scrim" aria-hidden="true" />
-      <div className="s22-signature" aria-hidden="true"><i /><i /><i /></div>
-      <div className="s22-opening-copy" data-s22-hero-copy>
-        <h1 id="s22-title"><span>Built around</span><span>the ride.</span></h1>
-        <a className="s22-button s22-button-light p24-action" href="#s22-riders" onClick={go('riders')}><span>Explore the story</span></a>
-      </div>
-    </section>
-
-    <section id="s22-riders" className="s22-riders" aria-labelledby="s22-riders-title">
-      <header className="s22-section-head">
-        <h2 id="s22-riders-title">The people.<br />The machines.</h2>
-        <div className="s22-photo-switch" role="group" aria-label="Photo composition">
-          <button type="button" onClick={() => setPhotoMode('together')} aria-pressed={photoMode === 'together'}>Together</button>
-          <button type="button" onClick={() => setPhotoMode('closer')} aria-pressed={photoMode === 'closer'}>Closer</button>
-        </div>
-      </header>
-      <div className="s22-photo-pair" data-crop={photoMode}>
-        <figure className="s22-photo-figure s22-photo-lineup" data-s22-reveal>
-          <div className="s22-photo-window" data-s22-parallax><StoryPhoto22S name="lineup" sizes="(max-width: 999px) 80vw, 36vw" className="s22-photo-portrait" /></div>
-        </figure>
-        <figure className="s22-photo-figure s22-photo-crew" data-s22-reveal>
-          <div className="s22-photo-window" data-s22-parallax><StoryPhoto22S name="crew" sizes="(max-width: 999px) 90vw, 54vw" className="s22-photo-landscape" /></div>
-          <figcaption>The crew.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="s22-study" ref={study} className="s22-study" aria-label="Product form and detail">
-      <div ref={stage} className="s22-study-stage">
-        <div className="s22-study-watermark" aria-hidden="true">DTH</div>
-        <div className="s22-study-visual">
-          <div className="s22-study-shadow" aria-hidden="true" />
-          {product ? nearStudy ? <Suspense fallback={<div className="s22-model-status" role="status">Preparing 3D</div>}>
-            <StudyScene22S key={`${product.id}:${product.modelUrl}`} product={product} director={director} compact={policy.compact} allowed={allow3D} capable={capable} />
-          </Suspense> : <div className="s22-model-status" role="status">Preparing 3D</div>
-            : <div className="s22-model-status"><p>No published 3D product is available.</p><Link to="/shop" className="s22-text-link">Explore parts</Link></div>}
-        </div>
-        <div className="s22-study-copy">
-          <div className="s22-study-headings">
-            <h2 data-s22-form>The form.</h2>
-            <h2 data-s22-detail aria-hidden="true">Every detail.</h2>
+  return (
+    <article ref={root} className="dth-story22s story-cinematic242" data-story-version="24.2" data-compact={policy.compact}
+      data-motion={motion ? 'on' : 'off'} aria-label="DTH Story">
+      {/* Optional typography loads after the route, so its failure cannot reject the lazy Story chunk. */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+      <nav ref={nav} className="s22-chapter-nav s242-nav" aria-label="Story chapters">
+        <div className="s242-nav-inner">
+          <span className="s242-nav-title">Ride Journal</span>
+          <div className="s242-nav-links">
+            {CHAPTERS.map(([key, label, id]) => <a key={key} href={`#${id}`} onClick={event => chapterLink(key, event)}
+              aria-current={chapter === key ? 'step' : undefined}>{label}</a>)}
           </div>
-          {product && <>
-            <h3 className="s22-product-name">{product.name}</h3>
-            {product.finish && <p className="s22-product-finish">{product.finish}</p>}
-            <Link className="s22-button s22-button-dark p24-action" to={productLink22S(product)} onClick={enter}><span>View product</span></Link>
-          </>}
-          <div className="s22-study-tabs" role="group" aria-label="Product camera positions">
-            <button type="button" onClick={() => seek.current('craft')} aria-pressed={chapter !== 'detail'}>Overview</button>
-            <button type="button" onClick={() => seek.current('detail')} aria-pressed={chapter === 'detail'}>Detail</button>
+          <Link className="s242-nav-skip" to="/shop" onClick={enter}>Skip story</Link>
+        </div>
+      </nav>
+
+      <section id="s22-opening" className="s242-shell s242-opening" aria-labelledby="s22-title">
+        <div className="s242-opening-copy">
+          <ChapterMark number="01">The ride</ChapterMark>
+          <h1 id="s22-title" tabIndex={-1}>Built around<br />the ride.</h1>
+          <p className="s242-lede">A parts studio for Yamaha NVX, from the street to the smallest detail.</p>
+          <div className="s242-actions">
+            <a className="s242-action" href="#s22-riders" onClick={event => chapterLink('riders', event)}><span>Explore the story</span></a>
+            <Link className="s242-text-action" to="/shop?mode=build" onClick={enter}>Build your NVX</Link>
           </div>
         </div>
-        <div className="s22-study-foot"><span>Original finish</span><span>Illustrative 3D. Verify real fitment.</span></div>
-        <div className="s22-study-line" aria-hidden="true"><i data-s22-study-progress /></div>
-      </div>
-    </section>
+        <figure className="s242-opening-figure">
+          <div className="s242-opening-frame"><StoryPhoto22S name="lineup" eager sizes="(max-width: 760px) 100vw, (max-width: 1800px) 55vw, 1000px" /></div>
+          <figcaption><span>Yamaha NVX lineup</span><span>Street photography</span></figcaption>
+        </figure>
+      </section>
 
-    <section id="s22-closing" className="s22-closing" aria-labelledby="s22-closing-title">
-      <div className="s22-closing-photo" data-s22-reveal><StoryPhoto22S name="crew" sizes="100vw" className="s22-photo-close" decorative /></div>
-      <div className="s22-closing-copy">
-        <h2 id="s22-closing-title">Make it<br />your own.</h2>
-        <div className="s22-closing-actions">
-          <Link className="s22-button s22-button-light p24-action" to="/shop?mode=shop&view=story" onClick={enter}><span>Explore parts</span></Link>
-          <Link className="s22-text-link s22-text-link-light" to="/shop?mode=build" onClick={enter}>Build your NVX</Link>
+      <section id="s22-riders" className="s242-crew" aria-labelledby="s22-riders-title">
+        <div className="s242-shell">
+          <header className="s242-crew-head">
+            <div><ChapterMark number="02">The crew</ChapterMark><h2 id="s22-riders-title" tabIndex={-1}>Different setups.<br />Same street.</h2></div>
+            <p className="s242-lede">Side by side, each NVX shows a different take on the same ride.</p>
+          </header>
+          <figure className="s242-crew-figure" data-crop={photoMode}>
+            <div className="s242-crew-frame" id="s242-crew-frame"><StoryPhoto22S name="crew" sizes="(min-width: 1900px) 1720px, 100vw" /></div>
+            <figcaption>
+              <span>The crew, parked together.</span>
+              <div className="s242-segment" role="group" aria-label="Photo composition">
+                <button type="button" onClick={() => setPhotoMode('together')} aria-controls="s242-crew-frame" aria-pressed={photoMode === 'together'}>Full frame</button>
+                <button type="button" onClick={() => setPhotoMode('closer')} aria-controls="s242-crew-frame" aria-pressed={photoMode === 'closer'}>Closer crop</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-      </div>
-      <span className="s22-closing-wordmark" aria-hidden="true">DTH</span>
-    </section>
-  </article>;
+      </section>
+
+      <section id="s22-study" ref={study} className="s22-study s242-study" aria-label="Product form and detail">
+        <div ref={stage} className="s22-study-stage s242-study-stage">
+          <div className="s242-shell s242-study-frame">
+            <div className="s242-study-beats">
+              <div className="s242-beat" data-beat="form">
+                <ChapterMark number="03">The form</ChapterMark>
+                <h2 id="s22-form" tabIndex={-1} data-s22-form>Shape in focus.</h2>
+                <p className="s242-lede">See the overall profile and how the surfaces catch the light.</p>
+              </div>
+              <div className="s242-beat" data-beat="detail" aria-hidden="true">
+                <ChapterMark number="04">The detail</ChapterMark>
+                <h2 id="s22-detail" tabIndex={-1} data-s22-detail>A closer look.</h2>
+                <p className="s242-lede">Move closer to the same model to study its edges and finish.</p>
+              </div>
+            </div>
+            <div className="s242-stage">
+              <div className="s242-stage-meta"><span>Parts study</span><span data-phase={phase}>{SCENE_LABELS[phase]}</span></div>
+              <div className="s22-study-visual s242-stage-visual">
+                <div className="s22-study-shadow" aria-hidden="true" />
+                {product ? nearStudy ? <Suspense fallback={<div className="s22-model-status" role="status">Preparing 3D…</div>}>
+                  <StudyScene22S key={modelKey} product={product} director={director} compact={policy.compact}
+                    allowed={allow3D} capable={capable} cinematic onStatus={onSceneStatus} />
+                </Suspense> : <div className="s22-model-status" role="status">Preparing 3D…</div>
+                  : <div className="s22-model-status">
+                    <p role="status">{store.loading ? 'Loading parts…' : store.error ? 'The parts catalog is unavailable.' : 'No published 3D part is available.'}</p>
+                    {!store.loading && store.error && <div className="s242-segment"><button type="button" onClick={store.refresh}>Reload catalog</button></div>}
+                  </div>}
+              </div>
+              <div className="s242-stage-foot"><span>Illustrative model</span><span aria-hidden="true">{studyView === 'detail' ? '04 / Detail' : '03 / Overview'}</span></div>
+              <div className="s242-progress" aria-hidden="true"><i data-s22-study-progress /></div>
+            </div>
+            <div className="s242-study-product">
+              {product && <div><h3>{product.name}</h3>{product.finish && <p>{product.finish}</p>}</div>}
+              <div className="s242-segment" role="group" aria-label="Product camera positions">
+                <button type="button" disabled={phase !== 'ready'} onClick={() => seek.current('craft', { history: true, focus: false })}
+                  aria-pressed={studyView === 'craft'}>Overview</button>
+                <button type="button" disabled={phase !== 'ready'} onClick={() => seek.current('detail', { history: true, focus: false })}
+                  aria-pressed={studyView === 'detail'}>Detail</button>
+              </div>
+              <Link className="s242-action" to={product ? productLink22S(product) : '/shop'} onClick={enter}>
+                <span>{product ? 'View product' : 'Explore parts'}</span>
+              </Link>
+              <p className="s242-disclosure">Check compatibility before choosing a part.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s22-closing" className="s242-closing" aria-labelledby="s22-closing-title">
+        <div className="s242-shell s242-closing-inner">
+          <div>
+            <ChapterMark number="05">Your next</ChapterMark>
+            <h2 id="s22-closing-title" tabIndex={-1}>Make it yours.</h2>
+            <p className="s242-lede">Start with your NVX, or explore the parts one by one.</p>
+          </div>
+          <div className="s242-actions">
+            <Link className="s242-action s242-action-light" to="/shop?mode=build" onClick={enter}><span>Build your NVX</span></Link>
+            <Link className="s242-text-action" to="/shop?mode=shop&view=story" onClick={enter}>Explore parts</Link>
+          </div>
+        </div>
+      </section>
+    </article>
+  );
 }

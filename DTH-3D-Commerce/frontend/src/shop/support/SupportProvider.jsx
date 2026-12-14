@@ -48,7 +48,7 @@ export function SupportProvider({ children }) {
       stream = current;
       const valid = () => live && stream === current;
       current.addEventListener('ready', () => {
-        if (valid()) { setStatus('live'); refresh(); }
+        if (valid()) { setStatus('live'); refresh(); listeners.current.forEach(fn => fn('ready', {})); }
       });
       current.addEventListener('change', event => {
         if (valid()) { refresh(); notify('change', event); }
@@ -56,13 +56,15 @@ export function SupportProvider({ children }) {
       current.addEventListener('typing', event => {
         if (valid()) notify('typing', event);
       });
+      current.addEventListener('order-change', event => {
+        if (valid()) notify('order-change', event);
+      });
       current.addEventListener('session-ended', () => {
         if (!valid()) return;
         revoked = true;
         disconnect();
         setStatus('offline');
-        store.setUser(null);
-        store.setNotice('Your chat session ended. Please sign in again.');
+        store.endSupportSession(store.user.id, store.user.role);
       });
       current.onerror = () => {
         if (valid()) setStatus('reconnecting');
@@ -89,7 +91,7 @@ export function SupportProvider({ children }) {
       window.removeEventListener('focus', focus);
       document.removeEventListener('visibilitychange', focus);
     };
-  }, [active, store.user?.id, store.user?.role, refresh, store.setUser]);
+  }, [active, store.user?.id, store.user?.role, refresh, store.endSupportSession]);
 
   useEffect(() => {
     if (!active) return;

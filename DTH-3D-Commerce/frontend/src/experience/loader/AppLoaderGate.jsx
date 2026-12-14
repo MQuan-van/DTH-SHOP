@@ -31,13 +31,13 @@ class OverlayBoundary extends Component {
 }
 
 /** App remains mounted throughout. Only this non-essential overlay is removed. */
-export default function AppLoaderGate({ children }) {
+export default function AppLoaderGate({ children, storageKey = LOADER_CONFIG.sessionKey }) {
   const location = useLocation();
   const initialRoute = useRef(location.pathname + location.search);
   const shell = useRef(null), overlay = useRef(null), started = useRef(null), logoAt = useRef(null);
   const closed = useRef(false), exitTimer = useRef(null), reason = useRef('not-shown');
   const [phase, setPhase] = useState(() => shouldShowIntro({
-    enabled: LOADER_CONFIG.enabled, seen: seenInDocument || readSeen(storage()),
+    enabled: LOADER_CONFIG.enabled, seen: seenInDocument || readSeen(storage(), storageKey),
     hidden: document.hidden, pathname: location.pathname,
   }) ? 'brand' : 'complete');
   const [catalog, setCatalog] = useState({ ready: false, error: false });
@@ -54,9 +54,9 @@ export default function AppLoaderGate({ children }) {
     clearTimeout(exitTimer.current);
     closed.current = true;
     seenInDocument = true;
-    writeSeen(storage());
+    writeSeen(storage(), storageKey);
     setPhase('complete');
-  }, []);
+  }, [storageKey]);
   const exit = useCallback((why, instant = false) => {
     if (closed.current) return;
     closed.current = true;

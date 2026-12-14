@@ -1,0 +1,11 @@
+.dsp25 .dsp25-statement-viewport { position: absolute; inset: 0; z-index: 6; overflow: clip; pointer-events: none; }
+.dsp25 .dsp25-statement { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 32px; color: #f5f5f5; opacity: 0; visibility: hidden; pointer-events: none; }
+.dsp25 .dsp25-statement-heading { width: min(980px, 84vw); max-width: 100%; margin: 0; font-family: inherit; font-size: clamp(44px, 5.2vw, 76px); font-weight: 550; line-height: 1.16; letter-spacing: -.047em; text-align: center; text-wrap: balance; }
+.dsp25 .dsp25-statement-line { display: block; white-space: nowrap; }
+.dsp25 .dsp25-statement-word { display: inline-block; opacity: 0; filter: blur(8px); transform: translate3d(0,20px,0); }
+@media (max-width: 760px) {
+  .dsp25 .dsp25-statement { padding: 20px; }
+  .dsp25 .dsp25-statement-heading { width: min(540px, 100%); font-size: clamp(28px, 7.6vw, 38px); line-height: 1.2; letter-spacing: -.04em; }
+  .dsp25 .dsp25-statement-line { display: contents; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .dsp25 .dsp25-statement-word { filter: none !important; transform: none !important; } }

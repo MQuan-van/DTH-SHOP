@@ -9,6 +9,17 @@ export function useCartState(initializer) {
   const sequence = useRef(0);
   const setBag = useCallback(next => setSnapshot(ref.current.replace(next)), []);
   const getBagSnapshot = useCallback(() => ref.current.getSnapshot(), []);
+  const consumeCheckoutBag = useCallback(submitted => {
+    const result = ref.current.consumeSubmitted(submitted);
+    if (result.ok) setSnapshot(result.bag);
+    return result;
+  }, []);
+  const replaceBagIfRevision = useCallback((expected, next) => {
+    const updated = ref.current.replaceIfRevision(expected, next);
+    if (updated === null) return false;
+    setSnapshot(updated);
+    return true;
+  }, []);
   const closeCart = useCallback(() => setRequest(null), []);
   const openCart = useCallback((trigger, added = null) => {
     const source = trigger || (typeof document === 'undefined' ? null : document.activeElement);
@@ -36,5 +47,5 @@ export function useCartState(initializer) {
     if (result.ok) setSnapshot(result.bag);
     return result;
   }, []);
-  return { bag, setBag, getBagSnapshot, cartRequest, openCart, closeCart, addToBag, changeBagQuantity, adjustBagQuantity, removeBagLine };
+  return { bag, setBag, getBagSnapshot, consumeCheckoutBag, replaceBagIfRevision, cartRequest, openCart, closeCart, addToBag, changeBagQuantity, adjustBagQuantity, removeBagLine };
 }

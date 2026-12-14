@@ -20,12 +20,12 @@ export default function useGarage() {
       const result = await loadAccountGarage();
       if (!live.current) return;
       const accepted = acceptGarageResponse(result, { ownerId: id, epoch, currentEpoch: s.getIdentityEpoch(), request, currentRequest: sequence.current });
-      if (!accepted) {
+      if (!accepted || !s.updateGarageProfile(accepted.user, epoch)) {
         if (request === sequence.current && latest.current.user?.id === id) setError('Account state changed. Refresh your garage.');
         return;
       }
       stateRef.current = accepted.garage; setGarage(accepted.garage);
-      s.setUser(accepted.user); ready.current = true;
+      ready.current = true;
     } catch (e) {
       if (!live.current || request !== sequence.current || epoch !== s.getIdentityEpoch()) return;
       if (e.status === 401) { s.setUser(null); s.setNotice('Please sign in again.'); }
@@ -51,11 +51,11 @@ export default function useGarage() {
       const result = await updateAccountGarage({ action, vehicleId, revision: stateRef.current.revision });
       if (!live.current) return false;
       const accepted = acceptGarageResponse(result, { ownerId: id, epoch, currentEpoch: s.getIdentityEpoch(), request, currentRequest: sequence.current });
-      if (!accepted) {
+      if (!accepted || !s.updateGarageProfile(accepted.user, epoch)) {
         if (request === sequence.current && latest.current.user?.id === id) { ready.current = false; setError('Account state changed. Refresh your garage.'); }
         return false;
       }
-      stateRef.current = accepted.garage; setGarage(accepted.garage); s.setUser(accepted.user);
+      stateRef.current = accepted.garage; setGarage(accepted.garage);
       // Deliberately do not setVehicle/setBag: account default and shopping choice are separate.
       setMessage(action === 'add' ? 'Vehicle added.' : action === 'remove' ? 'Vehicle removed.' : 'Default updated.');
       return true;

@@ -188,6 +188,41 @@
 .filterDialogFooter { border-top: 1px solid var(--shop-line); background: white; padding: 15px 22px; position: sticky; bottom: 0; }
 .filterDialogFooter .primaryButton { width: 100%; }
 /* Motion off stops decorative motion, not focus indicators or usable controls. */
+:global(.p24-discovery[data-mode='shop']) :is(.page, .dialog) .outlineButton,
+:global(.p24-discovery[data-mode='shop']) .page .pageButton {
+  background: var(--p24-white);
+  color: var(--p24-ink);
+  border-color: #405777;
+}
+:global(.p24-discovery[data-mode='shop']) :is(.page, .dialog) .outlineButton:hover:not(:disabled),
+:global(.p24-discovery[data-mode='shop']) .page .pageButton:hover:not(:disabled):not([aria-current]) {
+  background: #14213a;
+  color: var(--p24-focus);
+}
+:global(.p24-discovery[data-mode='shop']) .page .pageButton[aria-current='page'] {
+  background: var(--p24-blue);
+  border-color: var(--p24-blue);
+  color: #fff;
+}
+:global(.p24-discovery[data-mode='shop']) :is(.dialogHeader, .filterDialogFooter, .empty, .quickVisual, .quickFit) {
+  background: var(--p24-white);
+  border-color: var(--p24-line);
+  color: var(--p24-ink);
+}
+:global(.p24-discovery[data-mode='shop']) .empty > span { background: #14213a; color: var(--p24-focus); }
+:global(.p24-discovery[data-mode='shop']) :is(.empty p, .pagination > span, .quickPrice span, .quickFinish > span, .buyRow > label, .quickDescription, .zoomHelp, .demoFinePrint) { color: var(--p24-muted); }
+:global(.p24-discovery[data-mode='shop']) .quickStage { background: radial-gradient(ellipse at 50% 65%, #1d3050, transparent 72%); }
+:global(.p24-discovery[data-mode='shop']) .quickStatus:not(:empty) { background: #112b2b; color: #8bdfb9; border-color: #32605b; }
+:global(.p24-discovery[data-mode='shop']) .dialog .quickStatus a { color: #a8c4ff; }
+:global(.p24-discovery[data-mode='shop']) .dialog .iconButton {
+  background: #14213a; color: #f2f6ff; border-color: #405777;
+}
+:global(.p24-discovery[data-mode='shop']) .dialog .iconButton:hover {
+  background: #1d304f; color: #fff;
+}
+:global(.p24-discovery[data-mode='shop']) :is(.imageType, .imageMissing) { background: #101d33; color: var(--p24-muted); }
+:global(.p24-discovery[data-mode='shop']) .error { color: #ffb7a8; }
+
 .page[data-motion="off"] *, .dialog[data-motion="off"] * { animation: none!important; transition: none!important; }
 .page[data-motion="off"] .card, .page[data-motion="off"] .cardImage, .page[data-motion="off"] .cardLink svg { transform: none!important; }
 @media (max-width:1199px) {

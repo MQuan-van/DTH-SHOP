@@ -1,0 +1,131 @@
+/*
+From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/loud-chicken-53
+MIT License, Copyright (c) gharsh11032000 (Harsh Gupta)
+*/
+.workshop-shell .dth-auth-submit-button {
+  --dth-auth-radius: 100px;
+  --dth-auth-label-x: -12px;
+  --dth-auth-arrow-out: 16px;
+  --dth-auth-arrow-in: -25%;
+  --dth-auth-circle-size: 20px;
+  --dth-auth-circle-opacity: 0;
+  --dth-auth-shadow: 0 0 0 2px var(--workshop-accent, #005bff);
+  --dth-auth-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  min-height: 56px;
+  max-width: 100%;
+  scroll-margin-block: 20px;
+  padding: 16px 36px;
+  border: 4px solid transparent;
+  border-radius: var(--dth-auth-radius);
+  background: var(--workshop-black, #020617);
+  color: var(--workshop-ink, #f4f7ff);
+  font: 600 1rem/1.5 var(--workshop-sans, sans-serif);
+  text-align: center;
+  box-shadow: var(--dth-auth-shadow);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-radius 0.6s var(--dth-auth-ease), box-shadow 0.6s var(--dth-auth-ease),
+    color 0.6s var(--dth-auth-ease), scale 0.6s var(--dth-auth-ease);
+}
+
+.dth-auth-submit-button__arrow {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  fill: currentColor;
+  pointer-events: none;
+  z-index: 2;
+  transition: right 0.8s var(--dth-auth-ease), left 0.8s var(--dth-auth-ease), fill 0.8s var(--dth-auth-ease);
+}
+
+.dth-auth-submit-button__arrow--out { right: var(--dth-auth-arrow-out); }
+.dth-auth-submit-button__arrow--in { left: var(--dth-auth-arrow-in); }
+
+.dth-auth-submit-button__text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  text-wrap: balance;
+  transform: translateX(var(--dth-auth-label-x));
+  transition: transform 0.8s var(--dth-auth-ease);
+}
+
+.dth-auth-submit-button__circle {
+  position: absolute;
+  display: block;
+  top: 50%;
+  left: 50%;
+  width: var(--dth-auth-circle-size);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--workshop-accent, #005bff);
+  opacity: var(--dth-auth-circle-opacity);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  transition: width 0.8s var(--dth-auth-ease), opacity 0.8s var(--dth-auth-ease);
+}
+
+.workshop-shell .dth-auth-submit-button:focus-visible:not(:disabled) {
+  --dth-auth-radius: 12px;
+  --dth-auth-label-x: 12px;
+  --dth-auth-arrow-out: -25%;
+  --dth-auth-arrow-in: 16px;
+  /* Width + a generous height allowance covers the long label's diagonal.
+     Aspect-ratio keeps the spread circular throughout the width transition. */
+  --dth-auth-circle-size: calc(100% + 4em);
+  --dth-auth-circle-opacity: 1;
+  --dth-auth-shadow: 0 0 0 12px transparent;
+  outline: 2px solid #b4c8ff;
+  outline-offset: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workshop-shell .dth-auth-submit-button:hover:not(:disabled) {
+    --dth-auth-radius: 12px;
+    --dth-auth-label-x: 12px;
+    --dth-auth-arrow-out: -25%;
+    --dth-auth-arrow-in: 16px;
+    --dth-auth-circle-size: calc(100% + 4em);
+    --dth-auth-circle-opacity: 1;
+    --dth-auth-shadow: 0 0 0 12px transparent;
+  }
+}
+
+.workshop-shell .dth-auth-submit-button:active:not(:disabled) {
+  scale: 0.95;
+  box-shadow: 0 0 0 4px var(--workshop-accent, #005bff);
+}
+
+.workshop-shell .dth-auth-submit-button:disabled {
+  opacity: .6;
+  background: var(--workshop-surface, #08142e);
+  color: var(--workshop-muted, #b4c4e0);
+  cursor: not-allowed;
+}
+.workshop-shell .dth-auth-submit-button[aria-busy='true'] { cursor: progress; }
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-shell .dth-auth-submit-button,
+  .dth-auth-submit-button__arrow,
+  .dth-auth-submit-button__text,
+  .dth-auth-submit-button__circle { transition: none; }
+  .workshop-shell .dth-auth-submit-button:active:not(:disabled) { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .workshop-shell .dth-auth-submit-button { border-color: ButtonText; }
+  .workshop-shell .dth-auth-submit-button:focus-visible { outline-color: Highlight; }
+}

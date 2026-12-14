@@ -1,7 +1,12 @@
 import { isLocalModelURL, modelPath } from '../../../../../shared/product3dProfile.mjs';
+import { MAX_PRODUCT_GLB_BYTES } from '../../../../../shared/ai-asset-preview.mjs';
 /** Product-viewer budgets, not universal glTF validity rules. */
 export const ASSET_LIMITS = Object.freeze({ bytes:16*1024*1024, jsonBytes:2*1024*1024, decodedBytes:96*1024*1024,
   vertices:1000000, triangles:500000, meshes:256, nodes:2048, materials:128, images:16, textureEdge:4096, texturePixels:32*1024*1024 });
+export const AI_PRODUCT_LIMITS = Object.freeze({
+  ...ASSET_LIMITS, bytes: MAX_PRODUCT_GLB_BYTES, decodedBytes: 256 * 1024 * 1024,
+  vertices: 2_000_000, triangles: 1_500_000,
+});
 export class AssetValidationError extends Error { constructor(code,message){super(message);this.name='AssetValidationError';this.code=code;} }
 const stop=(code,text)=>{throw new AssetValidationError(code,text);};
 const index=(n,size)=>Number.isSafeInteger(n)&&n>=0&&n<size;
@@ -10,6 +15,33 @@ const array=(v,limit,name)=>{if(v===undefined)return [];if(!Array.isArray(v)||v.
 const knownExtensions = new Set(['EXT_meshopt_compression','KHR_mesh_quantization','EXT_texture_webp','KHR_materials_unlit',
   'KHR_materials_clearcoat','KHR_materials_transmission','KHR_materials_volume','KHR_materials_ior','KHR_materials_specular',
   'KHR_materials_sheen','KHR_materials_emissive_strength','KHR_materials_iridescence','KHR_materials_anisotropy','KHR_texture_transform','KHR_materials_dispersion']);
+const dracoExtension = 'KHR_draco_mesh_compression';
+
+function dracoAccessorsFor(meshes, views, accessors) {
+  const decoded = new Set();
+  for (const mesh of meshes) {
+    for (const primitive of array(mesh?.primitives, 128, 'primitives')) {
+      const compression = primitive?.extensions?.[dracoExtension];
+      if (!compression) continue;
+      if (!index(compression.bufferView, views.length) || views[compression.bufferView].extensions?.EXT_meshopt_compression ||
+          !compression.attributes || typeof compression.attributes !== 'object' || Array.isArray(compression.attributes) ||
+          !Object.hasOwn(compression.attributes, 'POSITION')) {
+        stop('decoder', 'Invalid embedded Draco geometry.');
+      }
+      for (const [attribute, id] of Object.entries(compression.attributes)) {
+        if (!index(primitive.attributes?.[attribute], accessors.length) || !integer(id, 0, 0x7fffffff)) {
+          stop('decoder', 'Invalid Draco attribute reference.');
+        }
+        decoded.add(primitive.attributes[attribute]);
+      }
+      if (primitive.indices !== undefined) {
+        if (!index(primitive.indices, accessors.length)) stop('decoder', 'Invalid Draco index reference.');
+        decoded.add(primitive.indices);
+      }
+    }
+  }
+  return decoded;
+}
 
 export function embeddedImageSize(bytes,mime) {
   const b=bytes, d=new DataView(b.buffer,b.byteOffset,b.byteLength);
@@ -29,7 +61,7 @@ export function embeddedImageSize(bytes,mime) {
   stop('image','Use embedded PNG, JPEG or WebP textures with readable dimensions.');
 }
 /** Bounded preflight before GLTFLoader/texture decode. Not a replacement for Khronos glTF Validator. */
-export function inspectGLB(input, limits=ASSET_LIMITS) {
+export function inspectGLB(input, limits=ASSET_LIMITS, { allowDraco = false } = {}) {
   const bytes=input instanceof Uint8Array?input:new Uint8Array(input);
   if(bytes.length<20||bytes.length>limits.bytes)stop('size','GLB must be nonempty and at most 16 MiB.');
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -47,8 +79,8 @@ export function inspectGLB(input, limits=ASSET_LIMITS) {
   if(!json||json.asset?.version!=='2.0')stop('version','Expected glTF asset version 2.0.');
   const ext=array(json.extensionsUsed,80,'extensions'),required=array(json.extensionsRequired,80,'required extensions');
   if([...ext,...required].some(x=>typeof x!=='string'))stop('extensions','Malformed extension names.');
-  if([...ext,...required].some(x=>x==='KHR_draco_mesh_compression'||x==='KHR_texture_basisu'))stop('decoder','Export standard GLB or Meshopt; Draco/KTX2 decoders are not installed in this viewer.');
-  if(required.some(x=>!knownExtensions.has(x)))stop('extensions','A required model extension is not supported.');
+  if([...ext,...required].some(x=>x===dracoExtension&&!allowDraco||x==='KHR_texture_basisu'))stop('decoder','Export standard GLB or Meshopt; Draco/KTX2 decoders are not installed in this viewer.');
+  if(required.some(x=>!knownExtensions.has(x)&&!(allowDraco&&x===dracoExtension)))stop('extensions','A required model extension is not supported.');
   if(array(json.skins,64,'skins').length||array(json.animations,128,'animations').length)stop('animated','Export a static product GLB without skins or animation.');
   const buffers=array(json.buffers,8,'buffers'),views=array(json.bufferViews,8192,'bufferViews'),accessors=array(json.accessors,8192,'accessors');
   let decoded=0;
@@ -61,17 +93,26 @@ export function inspectGLB(input, limits=ASSET_LIMITS) {
     if(compression){if(!index(compression.buffer,buffers.length)||compression.buffer!==0||!integer(compression.byteOffset??0,0,bytes.length)||!integer(compression.byteLength,1,bytes.length)||!bin||(compression.byteOffset??0)+compression.byteLength>bin.length||!integer(compression.count,1,limits.vertices*3)||!integer(compression.byteStride,1,256)||compression.count*compression.byteStride!==v.byteLength)stop('meshopt','Invalid or excessive Meshopt decoded buffer.');}
     else if(v.buffer!==0||!bin||(v.byteOffset??0)+v.byteLength>bin.length)stop('buffers','Buffer view is outside the embedded binary data.');
   }
-  for(const a of accessors){
+  const meshes=array(json.meshes,limits.meshes,'meshes');
+  const dracoAccessors = allowDraco && ext.includes(dracoExtension) ? dracoAccessorsFor(meshes, views, accessors) : new Set();
+  let dracoBytes = 0;
+  for(const [id,a] of accessors.entries()){
     if(!a||!integer(a.count,1,limits.vertices*3))stop('accessor','Invalid or excessive accessor count.');
     if(a.sparse)stop('sparse','Export a static GLB without sparse accessors.');
-    if(!index(a.bufferView,views.length))stop('accessor','Missing accessor buffer view.');
     const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16},sizes={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4};
     if(!Object.hasOwn(components,a.type)||!Object.hasOwn(sizes,a.componentType))stop('accessor','Unsupported accessor type.');
-    const packed=components[a.type]*sizes[a.componentType],v=views[a.bufferView],stride=v.byteStride??packed,base=a.byteOffset??0;
-    if(!integer(base,0,v.byteLength)||!integer(stride,packed,256)||base+(a.count-1)*stride+packed>v.byteLength)stop('accessor','Accessor exceeds its buffer view.');
     for(const k of ['min','max'])if(a[k]!==undefined&&(!Array.isArray(a[k])||a[k].some(x=>typeof x!=='number'||!Number.isFinite(x))))stop('geometry','Nonfinite declared bounds.');
+    const packed=components[a.type]*sizes[a.componentType],base=a.byteOffset??0;
+    if (dracoAccessors.has(id)) {
+      dracoBytes += a.count * packed;
+      if (decoded + dracoBytes > limits.decodedBytes) stop('memory', 'Declared Draco geometry exceeds the decoded buffer budget.');
+      if (a.bufferView === undefined && base === 0) continue;
+    }
+    if(!index(a.bufferView,views.length))stop('accessor','Missing accessor buffer view.');
+    const v=views[a.bufferView],stride=v.byteStride??packed;
+    if(!integer(base,0,v.byteLength)||!integer(stride,packed,256)||base+(a.count-1)*stride+packed>v.byteLength)stop('accessor','Accessor exceeds its buffer view.');
   }
-  const meshes=array(json.meshes,limits.meshes,'meshes'),nodes=array(json.nodes,limits.nodes,'nodes'),materials=array(json.materials,limits.materials,'materials'),images=array(json.images,limits.images,'images');
+  const nodes=array(json.nodes,limits.nodes,'nodes'),materials=array(json.materials,limits.materials,'materials'),images=array(json.images,limits.images,'images');
   let triangles=0,vertices=0;
   for(const m of meshes)for(const p of array(m?.primitives,128,'primitives')){
     if(!p||p.mode!==undefined&&p.mode!==4||p.targets?.length)stop('primitive','Only static triangle product meshes are supported.');
@@ -108,7 +149,7 @@ export function versionedModelURL(url,candidate) {
 export async function fetchModelBytes(url, {signal,fetcher=globalThis.fetch,maximum=ASSET_LIMITS.bytes}={}) {
   if(!isLocalModelURL(url))stop('url','Unsupported model URL.');
   const response=await fetcher(url,{signal,credentials:'same-origin',redirect:'error',cache:'no-cache'});
-  if(!response.ok)stop('http',`Model request failed (${response.status}). Image preview is available.`);
+  if(!response.ok)stop('http',`Model request failed (${response.status}).`);
   const length=Number(response.headers.get('content-length'));
   if(length>maximum){await response.body?.cancel?.();stop('size','Model exceeds 16 MiB.');}
   if(!response.body?.getReader){const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length>maximum)stop('size','Model exceeds 16 MiB.');return bytes;}

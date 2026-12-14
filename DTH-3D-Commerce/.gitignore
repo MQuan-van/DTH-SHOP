@@ -27,3 +27,42 @@ test-results/
 
 # Public explicit UI rehearsal mode (no secrets).
 !.env.flow
+
+# Machine-local caches and UI capture output (keep source briefs, not captures).
+**/__pycache__/
+*.py[cod]
+*.bak
+/.impeccable/review/
+/.impeccable/mocks/
+/frontend/.impeccable/review/
+/frontend/.impeccable/mocks/
+
+# Unpublished review candidates remain a separate private/manual transfer.
+/assets/web-candidates/
+
+# Generated test data, raw browser reports, recordings, build output and backups
+# are local. These explicit fixture/harness inputs are source dependencies.
+/artifacts/*
+!/artifacts/account-a-integration-20261205/
+/artifacts/account-a-integration-20261205/*
+!/artifacts/account-a-integration-20261205/harness.mjs
+!/artifacts/account-inbox-20261206/
+/artifacts/account-inbox-20261206/*
+!/artifacts/account-inbox-20261206/harness.mjs
+!/artifacts/async-payment-build-20261208/
+/artifacts/async-payment-build-20261208/*
+!/artifacts/async-payment-build-20261208/qa-harness.mjs
+!/artifacts/demo-order-loop-20261206/
+/artifacts/demo-order-loop-20261206/*
+!/artifacts/demo-order-loop-20261206/catalog.json
+!/artifacts/demo-order-loop-20261206/harness.mjs
+!/artifacts/desktop-functional-20261208/
+/artifacts/desktop-functional-20261208/*
+!/artifacts/desktop-functional-20261208/journey/
+/artifacts/desktop-functional-20261208/journey/*
+!/artifacts/desktop-functional-20261208/journey/catalog.json
+!/artifacts/desktop-functional-20261208/journey/harness.mjs
+!/artifacts/saved-build-loop-20261206/
+/artifacts/saved-build-loop-20261206/*
+!/artifacts/saved-build-loop-20261206/catalog.json
+!/artifacts/saved-build-loop-20261206/harness.mjs

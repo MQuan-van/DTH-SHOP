@@ -14,7 +14,7 @@ export default function AssetProfileDetails({report,request,failed,image}) {
           {report.provenance.captureDate&&<div><dt>Capture date</dt><dd>{report.provenance.captureDate}</dd></div>}
           <div><dt>Optimization</dt><dd>{report.provenance.optimized===true?'Recorded as optimized':report.provenance.optimized===false?'Not optimized':'Not recorded'}</dd></div>
         </dl>{report.provenance.attribution&&<p>{report.provenance.attribution}</p>}</>
-        :<p>{failed?'3D could not be prepared. The product image and purchase controls remain available.':report?.reason||request.reason||'Presentation settings are applied after the model is checked.'}</p>}
+        :<p>{failed?'3D could not be prepared. Product information is available on this page.':report?.reason||request.reason||'Presentation settings are applied after the model is checked.'}</p>}
       {report&&<dl><div><dt>GLB size</dt><dd>{(report.byteLength/1024/1024).toFixed(2)} MiB</dd></div>
         <div><dt>Triangles</dt><dd>{report.triangles.toLocaleString('en-US')}</dd></div>
         <div><dt>Embedded images</dt><dd>{report.textureDimensions.length?report.textureDimensions.map(([w,h])=>`${w} × ${h}`).join(', '):'None'}</dd></div></dl>}

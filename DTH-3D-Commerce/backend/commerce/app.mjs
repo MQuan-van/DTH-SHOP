@@ -1,6 +1,8 @@
 // DTH21.2 product presentation integration
 import { installProductPresentation21 } from './presentation21/routes.mjs';
 import { installGarage } from './garage/routes.mjs';
+import { installSavedBuilds } from './saved-builds/routes.mjs';
+import { installProfile } from './profile/routes.mjs';
 import { publicGarageUser } from '../../shared/garage.mjs';
 import { nvxVehicleQuery } from '../../shared/nvx.mjs';
 import express from 'express';
@@ -9,20 +11,25 @@ import cors from 'cors';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
+import { extname, join } from 'node:path';
 import { InputError, normalizeItems, validateProduct, validateRegistration } from '../../shared/domain.mjs';
 import { quoteCart } from '../../shared/cartQuote.mjs';
 import { normalizeCheckoutDetails } from '../../shared/checkout.mjs';
-import { Product, Vehicle, User, Session, Order } from './models.mjs';
+import { Product, Vehicle, User, Session, Order, SavedBuild } from './models.mjs';
 import { cookieToken, digest, hashPassword, randomToken, rateLimiter, verifyPassword } from './security.mjs';
 import { installSupport, isChatMessageRequest } from './support/routes.mjs';
 import { supportModels, purgeCustomerSupport } from './support/models.mjs';
-import { installAdmin } from './admin/routes.mjs';
+import { installAdmin, protectAiProductEdit } from './admin/routes.mjs';
 import { installAiAssets } from './ai-assets/aiAssets.routes.mjs';
+import { installAiProductFiles } from './ai-assets/aiProducts.export.mjs';
 import { installExperience } from './experience/routes.mjs';
 import { installCart } from './cart/routes.mjs';
+import { commerceView, createOrderPaymentService, normalizePaymentSelection, paymentFeatureEnabled } from './order-payments/service.mjs';
+import { installOrderPaymentRoutes } from './order-payments/routes.mjs';
+import { captureOrderBuildSnapshot, installOrderBuildAssets } from './order-build-snapshot.mjs';
 const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 const userView = publicGarageUser;
-const orderView = order => ({ id: order.id, lines: order.lines, total: order.total, subtotal: order.subtotal, delivery: order.delivery, currency: order.currency, paymentStatus: order.paymentStatus, status: order.status, demoOnly: true, createdAt: order.createdAt, quotedAt: order.quotedAt, quoteFingerprint: order.quoteFingerprint, checkout: order.checkout || null });
+const orderView = order => ({ id: order.id, lines: order.lines, total: order.total, subtotal: order.subtotal, delivery: order.delivery, currency: order.currency, paymentStatus: order.paymentStatus, status: order.status, demoOnly: order.demoOnly === true, createdAt: order.createdAt, updatedAt: order.updatedAt, quotedAt: order.quotedAt, quoteFingerprint: order.quoteFingerprint, checkout: order.checkout || null, ...(order.commerce && { commerce: commerceView(order) }) });
 export async function makeApp() {
   await Promise.all(supportModels.map(model => model.init()));
   const app = express();
@@ -43,6 +50,14 @@ export async function makeApp() {
     next();
   });
   const smallJson = express.json({ limit: '32kb' });
+  // Provider authentication uses the exact raw bytes, outside browser Origin/CSRF
+  // handling. This endpoint exists only for the explicitly enabled TEST adapter.
+  app.post('/api/payments/test/webhook', express.raw({ type: 'application/json', limit: '32kb' }), asyncRoute(async (req, res) => {
+    const service = app.locals.orderPaymentService;
+    if (!service) throw new InputError('Test payment adapter is unavailable.', 404);
+    const result = await service.webhook(req.body, req.headers['x-dth-timestamp'], req.headers['x-dth-signature']);
+    res.json({ success: true, ...result });
+  }));
   // Larger image bodies are parsed only by the authenticated, rate-limited chat route.
   app.use((req, res, next) => isChatMessageRequest(req) ? next() : smallJson(req, res, next));
   const router = express.Router();
@@ -76,12 +91,19 @@ export async function makeApp() {
   const writeLimit = rateLimiter({ max: 40, windowMs: 60 * 1000, prefix: 'write' });
   const supportHub = installSupport(router, { authenticated, admin, sessionFor, origins });
   app.locals.supportHub = supportHub;
-  installAdmin(router, { authenticated, admin, writeLimit });
+  app.locals.aiAssetService = installAiAssets(router, { authenticated, admin, writeLimit, Product });
+  const orderPaymentService = paymentFeatureEnabled() ? createOrderPaymentService({ Order, Product, Vehicle, User,
+    snapshot: captureOrderBuildSnapshot, aiAssetService: app.locals.aiAssetService, supportHub }) : null;
+  if (orderPaymentService) { await orderPaymentService.ready(); app.locals.orderPaymentService = orderPaymentService; }
+  installOrderPaymentRoutes(router, { service: orderPaymentService, authenticated, admin, writeLimit, orderView });
+  if (orderPaymentService) installOrderBuildAssets(app, { authenticated, service: orderPaymentService, aiAssetService: app.locals.aiAssetService });
+  installAdmin(router, { authenticated, admin, writeLimit, aiAssetService: app.locals.aiAssetService });
   installProductPresentation21(router, { Product, authenticated, admin, writeLimit });
-  app.locals.aiAssetService = installAiAssets(router, { authenticated, admin, writeLimit });
   installExperience(router, { authenticated, admin, writeLimit });
   installCart(router, { Product, Vehicle, vehicleQuery: nvxVehicleQuery });
   installGarage(router, { User, Vehicle, authenticated, writeLimit });
+  installSavedBuilds(router, { SavedBuild, User, Product, Vehicle, authenticated, writeLimit });
+  installProfile(router, { User, authenticated, writeLimit });
   router.get('/health', (req, res) => res.json({ success: true, demoOnly: true, paymentMode: 'simulation' }));
   router.get('/products', asyncRoute(async (req, res) => res.json({ data: await Product.find({ active: true }).select('-_id -__v').sort({ name: 1 }).lean() })));
   router.get('/vehicles', asyncRoute(async (req, res) => res.json({ data: await Vehicle.find(nvxVehicleQuery()).select('-_id -__v -year').sort({ make: 1, model: 1 }).lean() })));
@@ -101,7 +123,7 @@ export async function makeApp() {
   }));
   router.post('/auth/logout', authenticated, asyncRoute(async (req, res) => {
     await Session.deleteOne({ _id: req.auth.session._id });
-    supportHub.disconnectUser(req.auth.user._id);
+    supportHub.disconnectSession(req.auth.session._id);
     const { maxAge, ...clearOptions } = cookieOptions;
     res.clearCookie('dth_commerce_session', clearOptions).json({ success: true });
   }));
@@ -112,6 +134,7 @@ export async function makeApp() {
     await purgeCustomerSupport(req.auth.user._id);
     await Session.deleteMany({ userId: req.auth.user._id });
     await Order.deleteMany({ userId: req.auth.user._id });
+    await SavedBuild.deleteMany({ userId: req.auth.user._id });
     await User.deleteOne({ _id: req.auth.user._id });
     const { maxAge, ...clearOptions } = cookieOptions;
     res.clearCookie('dth_commerce_session', clearOptions).json({ success: true });
@@ -143,7 +166,10 @@ export async function makeApp() {
     if (typeof idempotencyKey !== 'string' || !/^[a-zA-Z0-9-]{8,80}$/.test(idempotencyKey)) throw new InputError('Invalid idempotency key.');
     const items = normalizeItems(req.body.items);
     const checkout = req.body.checkout === undefined ? null : normalizeCheckoutDetails(req.body.checkout);
-    const requestHash = digest(JSON.stringify(checkout ? { items, checkout } : items));
+    const paymentSelection = normalizePaymentSelection(req.body);
+    if (paymentSelection && !orderPaymentService) throw new InputError('The test-payment adapter must be explicitly enabled on the backend.', 503);
+    if (paymentSelection?.paymentFlow === 'sandbox-v2' && checkout?.fulfillment !== 'walk-in-installation' || checkout?.fulfillment === 'walk-in-installation' && paymentSelection?.paymentFlow !== 'sandbox-v2') throw new InputError('Walk-in deposit checkout requires the versioned deposit workflow.');
+    const requestHash = digest(JSON.stringify(paymentSelection ? { items, checkout, ...paymentSelection } : checkout ? { items, checkout } : items));
     const query = { userId: req.auth.user._id, idempotencyKey };
     const previous = await Order.findOne(query).lean();
     if (previous) {
@@ -175,7 +201,10 @@ export async function makeApp() {
       if (req.body.expectedQuoteFingerprint !== checked.fingerprint) throw new InputError('The reviewed parts or prices changed. Check your bag and review the latest quote again.', 409);
     }
     try {
-      const order = await Order.create({ ...quote, ...query, requestHash, checkout, id: `DTH-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`, demoOnly: true, status: 'demo-confirmed' });
+      const id = `DTH-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`;
+      const commerce = paymentSelection ? await orderPaymentService.prepare({ id, items, products, vehicles, userId: req.auth.user._id, ...paymentSelection }) : undefined;
+      const record = { ...quote, ...query, requestHash, checkout, id, demoOnly: true, status: 'demo-confirmed', ...(commerce && { commerce, paymentStatus: 'test-pending', ...(commerce.schemaVersion === 2 && { total: commerce.quote.accepted.total }) }) };
+      const order = commerce ? (await Order.create([record], { writeConcern: { w: 'majority', j: true } }))[0] : await Order.create(record);
       res.status(201).json({ data: orderView(order) });
     } catch (error) {
       if (error.code !== 11000) throw error;
@@ -190,14 +219,37 @@ export async function makeApp() {
     const vehicles = await Vehicle.find(nvxVehicleQuery()).lean();
     const record = validateProduct(req.body, vehicles);
     if (record.id !== req.params.id) throw new InputError('Path and product ID must match.');
-    const result = await Product.findOneAndUpdate({ id: record.id }, { $set: record }, { upsert: true, new: true, runValidators: true }).select('-_id -__v').lean();
+    const previous = await Product.findOne({ id: record.id }).select('+aiAssetSource').lean();
+    protectAiProductEdit(req.body, record, previous);
+    const query = previous ? { id: record.id, updatedAt: previous.updatedAt } : { id: record.id, aiAssetSource: { $exists: false } };
+    const result = await Product.findOneAndUpdate(query, { $set: record }, { upsert: !previous, new: true, runValidators: true }).select('-_id -__v').lean();
+    if (!result) throw new InputError('This product changed elsewhere. Reload it before saving.', 409);
     res.json({ data: result });
   }));
   app.use('/api/shop', router);
   app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found.' }));
   const dist = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
-  if (existsSync(`${dist}/index.html`)) { app.use(express.static(dist)); app.get('*', (req, res) => res.sendFile(`${dist}/index.html`)); }
-  else app.get('/', (req, res) => res.json({ message: 'DTH demo API. Open the Vite frontend on port 5173.' }));
+  const index = join(dist, 'index.html');
+  if (existsSync(index)) {
+    app.use(express.static(dist, {
+      index: false,
+      redirect: false,
+      setHeaders(res, file) {
+        if (extname(file).toLowerCase() === '.glb') res.type('model/gltf-binary');
+      },
+    }));
+    installAiProductFiles(app, fileURLToPath(new URL('../../frontend/public/', import.meta.url)));
+    app.get('*', (req, res) => {
+      let pathname;
+      try { pathname = decodeURIComponent(req.path); }
+      catch { return res.status(400).type('text/plain').send('Invalid request path.'); }
+      const assetPath = /^\/(?:assets|models|previews|decoders|branding|discovery174)(?:\/|$)|^\/story\/.+/i;
+      if (assetPath.test(pathname) || extname(pathname) || pathname.includes('\\') || !req.accepts('html')) {
+        return res.status(404).type('text/plain').send('Asset not found.');
+      }
+      return res.set('Cache-Control', 'no-cache').sendFile(index);
+    });
+  } else app.get('/', (req, res) => res.json({ message: 'DTH demo API. Open the Vite frontend on port 5173.' }));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error instanceof InputError) return res.status(error.status).json({ message: error.message });

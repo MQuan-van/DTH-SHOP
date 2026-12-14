@@ -1,7 +1,7 @@
 /* DTH21.5.1: patched */
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
-import { formatMoney, fitment } from '../../../../shared/domain.mjs';
+import { formatMoney } from '../../../../shared/domain.mjs';
 import { commerceAvailability } from '../../../../shared/productCommerce.mjs';
 import { productHref21 } from '../../../../shared/productPresentation21.mjs';
 import { useStore } from '../useStore';
@@ -11,7 +11,8 @@ import { getPriceCeiling, readShopQuery, selectShopProducts, patchShopQuery, res
 import FilterPanel from '../catalog/components/FilterPanel';
 import ShopDialog from '../catalog/components/ShopDialog';
 import ShopIcon from '../catalog/components/ShopIcon';
-import { compactFitLabel, displayPrice } from '../ux17/commerce17.logic.mjs';
+import { displayPrice } from '../ux17/commerce17.logic.mjs';
+import FitmentStatus from '../catalog/fitment/FitmentStatus';
 import { vehicleCaption } from '../catalog/fitment/fitment.logic.mjs';
 import { createStoryClock214, returnToChapter214 } from './story214.logic.mjs';
 import { useStoryScroll214 } from './useStoryScroll214';
@@ -21,24 +22,24 @@ import './story214.css';
 import './vertical215.css';
 import StoryAtmosphere215 from './StoryAtmosphere215.jsx';
 import { copyMotion215, CHAPTER2151 } from './verticalMotion215.mjs';
+import BuildAddAction244A from '../discovery174/BuildAddAction244A';
 const StoryScene214=lazy(()=>import('./StoryScene214.jsx'));
 const pad=n=>String(n).padStart(2,'0');
 
 function ProductCopy214({product,vehicleId,vehicles,fromShop,onChooseVehicle,index,register}) {
-  const match=fitment(product,vehicleId,vehicles),vehicle=vehicles.find(v=>v.id===vehicleId);
   const availability=commerceAvailability(product),price=displayPrice(product),href=productHref21(product);
   const accent=/^#[a-f0-9]{6}$/i.test(product.accent||'')?product.accent:'#2563eb';
   return <article ref={node=>register(index,node)} className="dth-story214-copy" data-story214-copy={index} aria-hidden={index!==0} inert={index!==0}>
     <div className="dth-story214-copy-inner">
       <p className="dth-story214-category">{SHOP_CONFIG.categories.find(c=>c.id===product.category)?.label||'Part'}</p>
       <h2>{product.name}</h2>
-      <p className="dth-story214-finish"><span style={{backgroundColor:accent}} aria-hidden="true"/>{product.finish||'Original finish'}</p>
+      {product.finish && <p className="dth-story214-finish"><span style={{backgroundColor:accent}} aria-hidden="true"/>{product.finish}</p>}
       <p className="dth-story214-price">{price===null?'Price unavailable':formatMoney(price)}<small>Demo price</small></p>
       <p className="dth-story214-availability">{availability.label}</p>
-      <p className="dth-story214-fit" data-status={match.status}>{compactFitLabel(match.status,vehicleCaption(vehicle))}</p>
+      <div className="dth-story214-fit"><FitmentStatus compact concise product={product} vehicleId={vehicleId} vehicles={vehicles} /></div>
       <div className="dth-story214-actions">
-        {href?<Link to={href} state={{fromShop}} className="dth-story214-primary"><span>View details</span></Link>:<span>Product link unavailable</span>}
-        <button type="button" className="dth-story214-text-button" onClick={onChooseVehicle}>{vehicleId?'Change vehicle':'Check fit'}</button>
+        {href?<Link to={href} state={{fromShop}} className="dth-story214-primary"><span>Details</span></Link>:<span>Product link unavailable</span>}
+        <BuildAddAction244A product={product} fromShop={fromShop} onChooseVehicle={onChooseVehicle} className="dth-story214-build" />
       </div>
     </div>
   </article>;

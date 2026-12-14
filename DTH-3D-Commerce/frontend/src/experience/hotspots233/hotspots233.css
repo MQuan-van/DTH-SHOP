@@ -2,6 +2,7 @@
 .h233 {--hp-ink:#eaf7ff;--hp-muted:#a7c4d6;--hp-line:#8ccef150;--hp-focus:#7ee3ff;position:absolute;inset:0;isolation:isolate}
 .h233 .h233-lines,.h233 .h233-labels{position:absolute;inset:0 0 76px;width:100%;height:calc(100% - 76px);pointer-events:none;z-index:3;overflow:hidden}
 .h233 .c23-vehicle-host{position:absolute;inset:0 0 76px}
+.h233[data-presentation='showroom'] .c23-vehicle-shadow{display:none}
 .h233 .h233-lines path{fill:none;stroke:#83b7d1;stroke-width:1.1;vector-effect:non-scaling-stroke}
 .h233 .h233-lines circle{fill:#bdeeff;stroke:#142d3d;stroke-width:2;vector-effect:non-scaling-stroke}
 .h233 .h233-lines g[data-active=true] path{stroke:#9decff;stroke-width:1.7}

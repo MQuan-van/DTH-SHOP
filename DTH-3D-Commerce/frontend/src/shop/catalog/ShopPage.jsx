@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { formatMoney } from '../../../../shared/domain.mjs';
 import { useStore } from '../useStore';
+import { useBuildDraft244A } from '../discovery174/BuildDraft244A';
+import { BUILD_VEHICLE_CHANGE244A, leavesBuildDraft244A } from '../discovery174/buildDraft244A.logic.mjs';
 import { SHOP_CONFIG } from './catalog.config.mjs';
 import { getPriceCeiling, paginateProducts, patchShopQuery, readShopQuery, resetShopFilters, selectShopProducts } from './catalog.logic.mjs';
 import { useGridMotion, useShopMotion } from './hooks/useShopMotion';
@@ -20,6 +22,7 @@ import '../ux17/commerce17.css';
 
 export default function ShopPage() {
   const { data, vehicleId, setVehicle } = useStore();
+  const build = useBuildDraft244A();
   const { chooseVehicle } = useOutletContext();
   const [params, setParams] = useSearchParams();
   const ceiling = useMemo(() => getPriceCeiling(data.products, SHOP_CONFIG.priceStep), [data.products]);
@@ -51,6 +54,11 @@ export default function ShopPage() {
     pendingVehicleFrame.current = requestAnimationFrame(() => chooseVehicle());
   }
   function pageChange(page) { scrollToResults.current = true; update({ page }); }
+  function clearVehicle() {
+    if (leavesBuildDraft244A(build.draft, '') && !window.confirm(BUILD_VEHICLE_CHANGE244A)) return;
+    setVehicle('');
+    update({ page: 1 });
+  }
   function showCompatibleParts() {
     setQuick(null);
     scrollToResults.current = true;
@@ -82,21 +90,21 @@ export default function ShopPage() {
       <VehicleFitmentStrip
         products={data.products} vehicles={data.vehicles} vehicleId={vehicleId}
         query={query} motion={motion} onPatch={update} onChooseVehicle={openVehicle}
-        onClearVehicle={() => { setVehicle(''); update({ page: 1 }); }}
+        onClearVehicle={clearVehicle}
       />
       <div className={styles.catalogLayout} data-ux17-layout>
         <CategoryRail categories={SHOP_CONFIG.categories} selected={query.categories} counts={counts} onPatch={update} />
         <div className={styles.results}>
           <div className={styles.toolbar} data-ux17-toolbar><h2 ref={resultHeading} tabIndex="-1"><strong>{visible.length}</strong> parts</h2><div className={styles.toolbarActions}><button ref={filterTrigger} data-ux17-filter-button aria-haspopup="dialog" type="button" className={`${styles.outlineButton} ${styles.mobileFilterButton}`} onClick={() => setMobileFilters(true)}><ShopIcon name="filter" />Filters{selectedFilterCount > 0 && <b>{selectedFilterCount}</b>}</button><label className={styles.sortLabel}>Sort by<select value={query.sort} aria-label="Sort parts" onChange={e => update({ sort: e.target.value })}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></label></div></div>
           <p className={styles.srOnly} role="status" aria-live="polite">{visible.length} products found. Page {pagination.page} of {pagination.pages}.</p>
-          {selectedFilterCount > 0 && <div className={styles.chips} aria-label="Active product filters">
+          {selectedFilterCount > 0 && <div className={styles.chips} data-shop-active-filters aria-label="Active product filters">
             {query.search && <button type="button" className={styles.chip} aria-label={`Remove search ${query.search}`} onClick={() => update({ q: '' })}>“{query.search}”<ShopIcon name="close" /></button>}
             {query.categories.map(c => <button type="button" className={styles.chip} key={c} aria-label={`Remove category ${c}`} onClick={() => update({ category: query.categories.filter(item => item !== c) })}>{SHOP_CONFIG.categories.find(item => item.id === c)?.label}<ShopIcon name="close" /></button>)}
             {query.maxPrice < ceiling && <button type="button" className={styles.chip} onClick={() => update({ max: '' })}>Up to {formatMoney(query.maxPrice)}<ShopIcon name="close" /></button>}
             <button type="button" className={styles.textButton} onClick={reset}>Clear filters</button>
           </div>}
           {visible.length ? <><ul ref={gridRef} className={styles.grid} aria-label="Products" data-ux17-grid>
-            {pagination.items.map((item, index) => <li data-shop-id={item.id} key={item.id}><ShopProductCard product={item} vehicleId={vehicleId} vehicles={data.vehicles} motion={motion} eager={index < 3} onQuickView={(id, trigger) => setQuick({ id, trigger })} /></li>)}
+            {pagination.items.map((item, index) => <li data-shop-id={item.id} key={item.id}><ShopProductCard product={item} vehicleId={vehicleId} vehicles={data.vehicles} motion={motion} eager={index < 3} onChooseVehicle={openVehicle} onQuickView={(id, trigger) => setQuick({ id, trigger })} /></li>)}
           </ul><nav className={styles.pagination} aria-label="Catalog pagination"><span>{pagination.from}–{pagination.to} of {pagination.total} parts</span><div><button type="button" className={styles.pageButton} disabled={pagination.page === 1} onClick={() => pageChange(pagination.page - 1)} aria-label="Previous page">←</button>{Array.from({ length: pagination.pages }, (_, index) => index + 1).map(page => <button type="button" key={page} className={styles.pageButton} aria-current={page === pagination.page ? 'page' : undefined} aria-label={`Page ${page}`} onClick={() => pageChange(page)}>{page}</button>)}<button type="button" className={styles.pageButton} disabled={pagination.page === pagination.pages} onClick={() => pageChange(pagination.page + 1)} aria-label="Next page">→</button></div></nav></> : <div className={styles.empty}><span><ShopIcon name="search" /></span><h3>No matching parts.</h3><p>Try another category or price range. Your NVX selection is kept.</p><div><button className={styles.primaryButton} type="button" onClick={reset}>Reset product filters</button><button className={styles.outlineButton} type="button" onClick={openVehicle}>Change vehicle</button>{vehicleId && query.fit === 'match' && <button className={styles.textButton} type="button" onClick={() => update({ fit: 'all' })}>Show all parts</button>}</div></div>}
           <p className={styles.catalogNote} data-ux17-note><ShopIcon name="info" />Demo prices and fitment. No real payment or shipment.</p>
         </div>

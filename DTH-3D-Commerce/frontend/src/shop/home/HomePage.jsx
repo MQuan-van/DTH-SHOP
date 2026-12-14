@@ -42,6 +42,8 @@ export default function HomePage() {
   const studioMode = new URLSearchParams(location22H.search).get('studio');
   const StudioView22H = studioMode === 'classic' ? CinematicHome : studioMode === 'precision' ? StudioAtelier22H : studioMode === 'gallery24' ? StudioGallery24 : StudioSpatial25;
   const experience=usePublishedExperience();
+  // The default statement is DOM-only and must not wait for published GLB metadata.
+  if (StudioView22H === StudioSpatial25) return <Suspense fallback={<div className="dth-empty" style={{ background: '#000', minHeight: '100svh' }} aria-label="Opening Studio"/>}><StudioSpatial25 config={experience.config} version={experience.version} binding={experience.binding}/></Suspense>;
   if(experience.loading)return <div className="dth-empty" role="status">Opening the product studio…</div>;
   return CINEMATIC_CONFIG.enabled && experience.config.enabled ? <Suspense fallback={<div className="dth-empty" role="status">Opening the product studio…</div>}><StudioView22H config={experience.config} version={experience.version} binding={experience.binding} /></Suspense> : <LegacyHomePage />;
 }

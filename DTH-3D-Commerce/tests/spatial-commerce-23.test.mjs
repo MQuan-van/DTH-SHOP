@@ -14,6 +14,24 @@ test('pose interpolation is bounded and does not mutate endpoints',()=>{const a=
 for(const [w,h]of [[320,620],[390,460],[768,570],[1024,650],[1440,720],[1920,800],[2560,1000]])test(`camera fits all real-box corners at ${w}×${h}`,()=>{for(const [min,max]of [[[-2,0,-.6],[2,2,.6]],[[-.4,0,-.3],[.4,4,.3]],[[-1.4,0,-1.4],[1.4,2.8,1.4]]])for(const theta of [-2.8,-.6,.86,2.4]){const p=fitBox23({min,max,aspect:w/h,theta});for(const c of boundsCorners23(min,max)){const [x,y,z]=projectCorner(c,p,w/h,35);assert(z>0);assert(Math.abs(x)<.9,`x ${x}`);assert(Math.abs(y)<.9,`y ${y}`);}}});
 test('box fitting rejects invalid bounds, aspect, FOV and target',()=>{for(const value of [{aspect:0},{fov:100},{phi:0},{padding:.5},{target:[NaN,0,0]},{min:[2,0,0],max:[1,1,1]}])assert.throws(()=>fitBox23({min:[-2,0,-1],max:[2,2,1],aspect:1.5,...value}));});
 test('account framing uses actual dimensions and different overview/garage angles',()=>{const o={dimensions:[4,2,.9],aspect:1.7};const a=accountPose23(o),b=accountPose23({...o,mode:'vehicle'});assert.notEqual(a.theta,b.theta);assert(a.radius<12);assert.throws(()=>accountPose23({radius:2,height:2,aspect:1}));});
+test('the parked Account angle fits close to the vehicle while keeping the entire model in frame', () => {
+  for (const [x, y, z] of [[4, 2.36, 1.53], [4, 2.33, 1.55]]) {
+    const min = [-x / 2, 0, -z / 2], max = [x / 2, y, z / 2];
+    for (const aspect of [.8, 1.16, 1.8, 2.5]) {
+      for (const mode of ['overview', 'vehicle']) {
+        const pose = accountPose23({ dimensions: [x, y, z], aspect, mode });
+        for (const corner of boundsCorners23(min, max)) {
+          const [u, v, depth] = projectCorner(corner, pose, aspect, 35);
+          assert(depth > 0 && Math.abs(u) < .89 && Math.abs(v) < .89);
+        }
+        if (aspect >= 1.8) {
+          const orbitPose = orbitFitBox23({ min, max, aspect, theta: pose.theta, phi: pose.phi, padding: 1.13 });
+          assert(pose.radius < orbitPose.radius * .9);
+        }
+      }
+    }
+  }
+});
 test('route marker distinguishes Build from Shop with the same pathname',()=>{assert.equal(nav23('/shop','?mode=build'),'build');assert.equal(nav23('/shop','?category=wheels'),'shop');assert.equal(nav23('/products/x1r-red'),'shop');assert.equal(nav23('/account','?view=vehicle'),'account');assert.equal(nav23('/story'),'story');assert.equal(nav23('/'),'studio');assert.equal(nav23('/admin'),'');});
 test('product links cannot navigate to an external or malformed route',()=>{assert.equal(safeProductHref23({slug:'x1r-gtr'}),'/products/x1r-gtr');for(const slug of ['//evil.test','../admin','https://x.test','X1R','x'.repeat(81)])assert.equal(safeProductHref23({slug}),null);});
 test('catalogue estimate uses integer prices and does not invent missing values',()=>{assert.equal(estimate23([{price:3500000},{price:2000000}]),5500000);assert.equal(estimate23([]),0);for(const price of [undefined,'3500000',NaN,-1,1.2,1e9+1])assert.equal(estimate23([{price}]),null);});
@@ -32,7 +50,16 @@ test('GLB audit rejects LFS pointer, truncated length and wrong chunk',()=>{asse
 test('source contract: original material/geometry and byte guard are retained',()=>{const s=read('createVehicleStage23.mjs');assert.doesNotMatch(s,/\.roughness\s*=|\.metalness\s*=|material\.color\.set|computeVertexNormals|mergeGeometries/);assert.match(s,/NVX_STAGE\.maxModelBytes/);assert.match(s,/readBytes/);assert.match(s,/disposeModel/);});
 test('source contract: camera is sole-controlled and viewport wheel remains native',()=>{const s=read('createVehicleStage23.mjs');assert.match(s,/controls\.enableZoom=false/);assert.match(s,/cameraTween/);assert.match(s,/controls\.enabled=interactive/);assert.match(s,/occlusionRemaining/);assert.doesNotMatch(s,/motion&&interactive\|\|profile/);});
 test('source contract: authoring uses actual mesh raycast plus GLB digest',()=>{const s=read('createVehicleStage23.mjs');assert.match(s,/intersectObjects\(current\.meshes,false\)/);assert.match(s,/crypto\.subtle\.digest\('SHA-256'/);assert.match(s,/validateProfile23/);assert.match(s,/containsPoint/);assert.match(s,/hit\.face/);const css=read('commerce23.css');assert.match(css,/c23-vehicle-host\{inset:15px 0 110px/);assert.match(css,/c23-callout-lines\{height:calc\(100% - 125px\)!important/);});
-test('source contract: Build retains existing shortlist callbacks, never writes a fake cart or DB',()=>{const s=read('BuildExperience23.jsx');assert.match(s,/onPin\(p\)/);assert.match(s,/onRemove\(p\.id\)/);assert.match(s,/Unsaved shortlist/);assert.match(s,/not fitted to the vehicle/);assert.doesNotMatch(s,/localStorage|fetch\(|updateAccountGarage|addToBag/);});
+test('source contract: Build retains existing shortlist callbacks, never writes a fake cart or DB',()=>{
+  const source = read('BuildExperience23.jsx');
+  assert.match(source, /useBuildFeedback232\(\{[^}]*\bonPin\b/);
+  assert.match(source, /onAdd=\{feedback232\.add\}/);
+  assert.match(source, /onRemove=\{onRemove\}/);
+  assert.match(source, /pinned \? onRemove\(product\.id\) : onAdd\(product, event\.currentTarget\)/);
+  assert.match(source, /Unsaved shortlist/);
+  assert.match(source, /not fitted to the vehicle/);
+  assert.doesNotMatch(source, /localStorage|fetch\(|updateAccountGarage|addToBag/);
+});
 test('source contract: active authoring is local export with stale import protection',()=>{
   assert.match(read('VehicleStage23.jsx'),/export \{ default \} from ['"]\.\.\/hotspots233\/VehicleStage233\.jsx['"]/);
   const s=read('../hotspots233/VehicleStage233.jsx');
@@ -44,7 +71,7 @@ test('source contract: active authoring is local export with stale import protec
   assert.match(s,/validateProfile233\(value,meta\.spec,meta\.sha256/);
 });
 test('source contract: shared header preserves modified-click bag navigation',()=>{const s=read('DTHNavigation23.jsx');assert.match(s,/ctrlKey\|\|e\.metaKey\|\|e\.shiftKey\|\|e\.altKey/);assert.match(s,/openCart\(e\.currentTarget\)/);assert.match(s,/className="dth-header c23-header(?: [^"]+)?"/);assert.doesNotMatch(s,/className="dth-navigation"/);});
-test('source contract: Account keeps one mounted vehicle engine and identity-guarded garage',()=>{const s=read('Account23.jsx'),v=read('AccountVehicleStage23.jsx');assert.match(s,/useGarage\(\)/);assert.match(s,/garageState\.mutate\(action,id\)/);assert.doesNotMatch(s,/<AccountVehicleStage23[^>]*key=/);assert.match(v,/selected\.current!==key/);assert.match(v,/stage\?\.dispose/);});
+test('source contract: Account keeps one mounted vehicle engine and identity-guarded garage',()=>{const s=read('Account23.jsx'),v=read('AccountVehicleStage23.jsx');assert.match(s,/useGarage\(\)/);assert.match(s,/garageState\.mutate\(action,\s*id\)/);assert.doesNotMatch(s,/<AccountVehicleStage(?:22A|23)[^>]*key=/);assert.match(v,/selected\.current\s*===\s*key\)\s*return/);assert.match(v,/stage\?\.dispose/);});
 test('source contract: new motion cleans up and honours reduced motion',()=>{const s=read('useMotion23.js');assert.match(s,/context\.revert\(\)/);assert.match(s,/prefers-reduced-motion/);assert.match(s,/removeEventListener/);for(const css of ['commerce23.css','surfaces23.css']){const t=read(css);assert.match(t,/max-width/);assert.match(t,/prefers-reduced-motion/);}});
 
 test('automatic full view remains inside the frustum throughout a complete yaw turn',()=>{const min=[-2,0,-.45],max=[2,1.8,.45];for(const aspect of [.55,1,1.8,2.5]){const p=orbitFitBox23({min,max,aspect});for(let degree=0;degree<360;degree++){for(const c of boundsCorners23(min,max)){const [x,y,z]=projectCorner(c,{...p,theta:degree*Math.PI/180},aspect,35);assert(z>0);assert(Math.abs(x)<.91);assert(Math.abs(y)<.91);}}}});

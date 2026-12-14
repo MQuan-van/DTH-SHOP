@@ -1,0 +1,12 @@
+{
+  "frontend/src/experience/spatial25/StudioSpatial25.jsx": "patches/StudioSpatial25.jsx",
+  "frontend/src/experience/spatial25/ShowroomCarousel25.jsx": "patches/ShowroomCarousel25.jsx",
+  "frontend/src/experience/spatial25/useGalleryScroll25.js": "patches/useGalleryScroll25.js",
+  "frontend/src/experience/spatial25/useShowroomCarousel25.js": "patches/useShowroomCarousel25.js",
+  "frontend/src/experience/spatial25/gallery-motion25.css": "patches/gallery-motion25.css",
+  "frontend/src/experience/spatial25/showroom-integration25.css": "patches/showroom-integration25.css",
+  "frontend/src/experience/studio25Preview/GalleryMotionDirector25.jsx": "patches/GalleryMotionDirector25.jsx",
+  "frontend/src/experience/studio25Preview/SpatialStage25.jsx": "patches/SpatialStage25.jsx",
+  "frontend/src/experience/spatial25/studioInteraction25.logic.mjs": "patches/studioInteraction25.logic.mjs",
+  "frontend/src/experience/spatial25/studioReturn25.logic.mjs": "patches/studioReturn25.logic.mjs"
+}

@@ -62,6 +62,21 @@ test('truncated and excessive GLB rejected',()=>{assert.throws(()=>inspectGLB(by
 test('external and data URI buffers are rejected before parser fetch',()=>{for(const uri of ['https://evil.test/bin','../../.env','data:application/octet-stream;base64,AAAA'])assert.throws(()=>inspectGLB(rewriteJSON(bytes,j=>j.buffers[0].uri=uri)),/Embed/);});
 test('external texture source rejected before decode',()=>assert.throws(()=>inspectGLB(rewriteJSON(bytes,j=>j.images=[{uri:'https://evil.test/tex.png'}])),/embedded/));
 test('Draco and KTX2 require a future decoder integration',()=>{for(const extension of ['KHR_draco_mesh_compression','KHR_texture_basisu'])assert.throws(()=>inspectGLB(rewriteJSON(bytes,j=>j.extensionsUsed=[extension])),/decoders/);});
+test('Admin decoder opt-in validates embedded Draco declarations while the product preflight stays strict', () => {
+  const extension = 'KHR_draco_mesh_compression';
+  function compressed(bufferView) {
+    return rewriteJSON(bytes, json => {
+      const primitive = json.meshes[0].primitives[0];
+      json.extensionsUsed = json.extensionsRequired = [extension];
+      primitive.extensions = { [extension]: { bufferView, attributes: { POSITION: 0 } } };
+      delete json.accessors[primitive.attributes.POSITION].bufferView;
+    });
+  }
+  const declared = compressed(0);
+  assert.throws(() => inspectGLB(declared), { code: 'decoder' });
+  assert.ok(inspectGLB(declared, undefined, { allowDraco: true }).vertices > 0);
+  assert.throws(() => inspectGLB(compressed(9999), undefined, { allowDraco: true }), { code: 'decoder' });
+});
 test('unknown required extensions and malformed extensions rejected',()=>{assert.throws(()=>inspectGLB(rewriteJSON(bytes,j=>j.extensionsRequired=['VENDOR_unknown'])));assert.throws(()=>inspectGLB(rewriteJSON(bytes,j=>j.extensionsUsed=[{}])));});
 test('animation/skin/sparse data is rejected for static product pipeline',()=>{for(const mutate of [j=>j.animations=[{}],j=>j.skins=[{}],j=>j.accessors[0].sparse={}])assert.throws(()=>inspectGLB(rewriteJSON(bytes,mutate)));});
 test('huge accessor or decoded buffer declarations fail before decode',()=>{for(const mutate of [j=>j.accessors[0].count=2**30,j=>j.buffers[0].byteLength=2**30,j=>j.bufferViews[0].byteOffset=2**30])assert.throws(()=>inspectGLB(rewriteJSON(bytes,mutate)));});
@@ -74,7 +89,12 @@ test('SHA matches Node crypto exactly; no subtle returns null',async()=>{assert.
 test('streamed byte cap stops a lying/absent Content-Length download',async()=>{let cancelled=false;const body=new ReadableStream({start(c){c.enqueue(new Uint8Array(6));c.enqueue(new Uint8Array(6));},cancel(){cancelled=true;}});await assert.rejects(()=>fetchModelBytes('/models/x.glb',{maximum:10,fetcher:async()=>new Response(body)}),/exceeds/);assert.equal(cancelled,true);});
 test('declared oversized download is rejected and response cancelled',async()=>{let cancelled=false;const body=new ReadableStream({cancel(){cancelled=true;}});await assert.rejects(()=>fetchModelBytes('/models/x.glb',{maximum:10,fetcher:async()=>new Response(body,{headers:{'content-length':'11'}})}));assert.equal(cancelled,true);});
 test('download preserves bytes, same-origin credentials and refuses redirects',async()=>{let options;const output=await fetchModelBytes('/models/x.glb',{fetcher:async(u,o)=>{options=o;return new Response(bytes);}});assert.deepEqual(output,bytes);assert.equal(options.credentials,'same-origin');assert.equal(options.redirect,'error');});
-test('HTTP failure does not turn into a silent demo fallback',async()=>{await assert.rejects(()=>fetchModelBytes('/models/x.glb',{fetcher:async()=>new Response('not found',{status:404})}),/404/);});
+test('HTTP failure reports the status and leaves image availability to the caller', async () => {
+  await assert.rejects(
+    () => fetchModelBytes('/models/x.glb', { fetcher: async () => new Response('not found', { status: 404 }) }),
+    { code: 'http', message: 'Model request failed (404).' },
+  );
+});
 
 // Model and hotspot coordinate contract.
 test('verified Apex migrates three authored markers without changing default geometry',async()=>{const {scene}=await parse(),m=inspectProductGeometry(scene),p=makePresentation(m,APEX);assert.equal(p.hotspots.length,3);approx(p.radius,1.35);approx(p.camera.fov,36);for(const h of p.hotspots)assert.ok(distance(h.position,p.center)<=1.35*1.025);});

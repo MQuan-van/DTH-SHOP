@@ -6,6 +6,8 @@ import { normalizeItems, quoteOrder } from '../../../shared/domain.mjs';
 import { quoteCart } from '../../../shared/cartQuote.mjs';
 import { verifyCartQuoteResponse } from '../../../shared/cartQuoteResponse.mjs';
 import { normalizeCheckoutDetails } from '../../../shared/checkout.mjs';
+import { normalizeProfileCommand, verifyProfileUser } from '../../../shared/profile.mjs';
+import { isSavedBuildId236, readSavedBuild236 } from '../../../shared/saved-builds236.mjs';
 export const MODE = import.meta.env.VITE_STORE_MODE || 'preview';
 if (!['preview', 'flow', 'api'].includes(MODE)) throw new Error('VITE_STORE_MODE must be preview, flow or api.');
 export const PREVIEW = MODE === 'preview';
@@ -17,12 +19,12 @@ function sessionChanged() {
   const error = new Error('Your session changed while this request was running. Please try again.');
   error.status = 409; return error;
 }
-async function request(path, options = {}, generation = authGeneration) {
+async function request(path, options = {}, generation = authGeneration, timeoutMs = 15000) {
   // API failures NEVER enable the rehearsal adapter.
   if (FLOW) return (await import('./flowSession.mjs')).flowRequest(path, options);
   if (PREVIEW) throw new Error('This action requires flow or API mode.');
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(`${base}${path}`, {
       ...options, credentials: 'include', signal: controller.signal,
@@ -67,13 +69,36 @@ export async function authenticate(mode, credentials) {
   if (!result.user?.id || typeof result.user.email !== 'string') throw new Error('The account response could not be verified. Refresh and try again.');
   return result.user;
 }
+export async function loadAccountProfile(owner) {
+  if (MODE !== 'api') throw new Error('Profile changes require the application backend in API mode.');
+  const generation = authGeneration, result = await request('/account/profile', {}, generation);
+  if (generation !== authGeneration) throw sessionChanged();
+  return verifyProfileUser(result.user, owner);
+}
+export async function saveAccountProfile(owner, input) {
+  if (MODE !== 'api') throw new Error('Profile changes require the application backend in API mode.');
+  const command = normalizeProfileCommand(input), generation = authGeneration;
+  const result = await request('/account/profile', { method: 'PUT', body: JSON.stringify(command) }, generation);
+  if (generation !== authGeneration) throw sessionChanged();
+  return verifyProfileUser(result.user, owner, command);
+}
 export async function logout() {
   const generation = ++authGeneration;
   if (!PREVIEW) { try { await request('/auth/logout', { method: 'POST', body: '{}' }, generation); } catch (e) { if (e.status !== 401) throw e; } }
   if (generation !== authGeneration) throw sessionChanged();
   csrf = '';
 }
-export async function createOrder(items, idempotencyKey, acknowledged, data, displayedTotal, expectedQuoteFingerprint, checkoutDetails) {
+export async function loadPaymentCapabilities() {
+  if (PREVIEW || FLOW) return { enabled: false };
+  const result = await request('/payment-capabilities');
+  if (typeof result.data?.enabled !== 'boolean' || result.data.enabled && (!['sandbox-v1', 'sandbox-v2'].includes(result.data.flow) || result.data.environment !== 'test' || result.data.provider !== 'dth-test')) throw new Error('Payment capability response could not be verified.');
+  return result.data;
+}
+export async function requestOrderQuote(items) {
+  const result = await request('/order-quote', { method: 'POST', body: JSON.stringify({ items: normalizeItems(items) }) });
+  return result.data;
+}
+export async function createOrder(items, idempotencyKey, acknowledged, data, displayedTotal, expectedQuoteFingerprint, checkoutDetails, commerce) {
   if (acknowledged !== true) throw new Error('Confirm that this is a simulated order.');
   const checkout = checkoutDetails === undefined ? undefined : normalizeCheckoutDetails(checkoutDetails);
   if (expectedQuoteFingerprint !== undefined) {
@@ -96,6 +121,8 @@ export async function createOrder(items, idempotencyKey, acknowledged, data, dis
     // those prices or reject a valid new total before the server sees it.
     const result = await request('/orders', { method: 'POST', body: JSON.stringify({
       items: clean, idempotencyKey, expectedTotal: displayedTotal, expectedQuoteFingerprint, checkout, demoAcknowledged: true,
+      ...(['sandbox-v1', 'sandbox-v2'].includes(commerce?.paymentFlow) && { paymentFlow: commerce.paymentFlow, ...(commerce.requestedBuild && { requestedBuild: commerce.requestedBuild }),
+        ...(commerce.paymentFlow === 'sandbox-v2' && { acceptedQuoteHash: commerce.acceptedQuoteHash, acceptedQuoteTotal: commerce.acceptedQuoteTotal }) }),
     }) });
     if (!result.data?.id || !Array.isArray(result.data.lines)) throw new Error('Confirmation could not be read. Keep this bag and retry or check your account.');
     return result.data;
@@ -127,9 +154,9 @@ export async function saveAccountVehicle(vehicleId) { return (await request('/ac
 export async function loadAccountOrders({ page = 1, search = '' } = {}) { return request(`/account/orders?${new URLSearchParams({ page: String(page), q: search })}`); }
 export async function loadAccountOrder(id) { return (await request(`/account/orders/${encodeURIComponent(id)}`)).data; }
 export const studioUrl = path => `${base}${path}`;
-export async function studioRequest(path, options={}) {
+export async function studioRequest(path, options={}, timeoutMs) {
   if (MODE !== 'api') throw new Error('Admin and live support require API mode.');
-  return request(path, options);
+  return request(path, options, undefined, timeoutMs);
 }
 
 // DTH GARAGE16 API — same session / CSRF / timeout boundary as existing account calls.
@@ -146,3 +173,48 @@ export async function updateAccountGarage(command) {
   return result;
 }
 // END DTH GARAGE16 API
+
+function savedBuildPath(id) {
+  if (!isSavedBuildId236(id)) throw new TypeError('Invalid saved build ID.');
+  return `/account/builds/${id}`;
+}
+
+async function savedBuildRequest(path, options) {
+  if (MODE !== 'api') throw new Error('Cloud builds require a signed-in account in API mode.');
+  const generation = authGeneration;
+  try {
+    return (await request(path, options, generation)).data;
+  } finally {
+    if (generation !== authGeneration) {
+      const error = sessionChanged();
+      error.code = 'session_changed';
+      throw error;
+    }
+  }
+}
+
+export async function listSavedBuilds() {
+  const records = await savedBuildRequest('/account/builds');
+  if (!Array.isArray(records)) throw new Error('The saved builds list could not be read. Refresh and try again.');
+  const result = records.map(record => readSavedBuild236(record));
+  if (new Set(result.map(record => record.id)).size !== result.length) throw new Error('The saved builds list contains duplicate records. Refresh and try again.');
+  return result;
+}
+
+export async function getSavedBuild(id) {
+  return readSavedBuild236(await savedBuildRequest(savedBuildPath(id)), id);
+}
+
+export async function createSavedBuild(body) {
+  return readSavedBuild236(await savedBuildRequest('/account/builds', { method: 'POST', body: JSON.stringify(body) }));
+}
+
+export async function updateSavedBuild(id, body) {
+  return readSavedBuild236(await savedBuildRequest(savedBuildPath(id), { method: 'PUT', body: JSON.stringify(body) }), id);
+}
+
+export async function deleteSavedBuild(id, revision) {
+  const result = await savedBuildRequest(savedBuildPath(id), { method: 'DELETE', body: JSON.stringify({ revision }) });
+  if (result?.id !== id) throw new Error('Deletion could not be confirmed. Refresh your saved builds.');
+  return result;
+}

@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 export async function withMongoClient(uri, use) {
   const client = new mongoose.mongo.MongoClient(uri, {
-    serverSelectionTimeoutMS: 8000, connectTimeoutMS: 5000, timeoutMS: 8000,
+    serverSelectionTimeoutMS: 8000, connectTimeoutMS: 5000, socketTimeoutMS: 8000,
   });
   try {
     await client.connect();

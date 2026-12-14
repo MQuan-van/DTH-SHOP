@@ -21,7 +21,7 @@ async function ping() {
     stage = 'connect';
     await withMongoClient(mongoUri, async client => {
       stage = 'ping';
-      const result = await client.db().command({ ping: 1 }, { timeoutMS: 3000 });
+      const result = await client.db().command({ ping: 1 }, { signal: AbortSignal.timeout(3000) });
       if (result.ok !== 1) throw new Error();
     });
     console.log('PASS MongoDB connect/ping (application driver).');
